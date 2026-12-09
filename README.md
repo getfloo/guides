@@ -13,3 +13,6 @@ Runnable companions to the [Floo Guides](https://getfloo.com/docs/guides/overvie
 | [Supplier sync retries](supplier-sync) | Commit stock and cursor together, then replay duplicates and stale data. |
 
 The [preview migration](https://github.com/getfloo/postgres-preview-example) and [sandbox CSV follow-up](https://github.com/getfloo/sandbox-csv-followup-example) examples have their own repositories.
+
+[Reconcile ecommerce payouts by order](payout-reconciliation): allocate synthetic
+captures, fees and refunds, then flag differences against separate deposit rows.
