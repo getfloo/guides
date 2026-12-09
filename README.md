@@ -31,3 +31,7 @@ captures, fees and refunds, then flag differences against separate deposit rows.
 [Rename a Postgres column using a bridge release](postgres-rename) ·
 [Recover a checkpoint after a timeout](checkpoint-before-timeout) ·
 [Replay a dead-letter file](dead-letter-replay).
+
+[Diagnose API route prefixes](api-prefix) ·
+[Verify a scoped Postgres read-only role](postgres-read-role) ·
+[Track partial return refunds](partial-return-refunds).
