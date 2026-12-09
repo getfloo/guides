@@ -27,3 +27,7 @@ captures, fees and refunds, then flag differences against separate deposit rows.
 [Validate a Parquet import](parquet-schema) ·
 [Skip an overlapping scheduled run](cron-no-overlap) ·
 [Search a product catalog](catalog-search).
+
+[Rename a Postgres column using a bridge release](postgres-rename) ·
+[Recover a checkpoint after a timeout](checkpoint-before-timeout) ·
+[Replay a dead-letter file](dead-letter-replay).
