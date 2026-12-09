@@ -1,0 +1,13 @@
+[app]
+name = "cron-report-example"
+
+[services.worker]
+type = "worker"
+path = "."
+ingress = "internal"
+
+[cron.daily-report]
+schedule = "0 9 * * *"
+service = "worker"
+command = "python /app/daily_report.py"
+retries = 0

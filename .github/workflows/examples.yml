@@ -1,0 +1,14 @@
+name: Runnable guide examples
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: bash frontend-env-var/check.sh
+      - run: python3 sandbox-preview/check.py
+      - run: bash postgres-import/check.sh
+      - run: bash cron-job/check.sh
