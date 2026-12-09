@@ -23,3 +23,7 @@ captures, fees and refunds, then flag differences against separate deposit rows.
 
 [Reject overlapping room bookings](non-overlapping-bookings) ·
 [Alert on a missed job output deadline](job-freshness-alert).
+
+[Validate a Parquet import](parquet-schema) ·
+[Skip an overlapping scheduled run](cron-no-overlap) ·
+[Search a product catalog](catalog-search).
