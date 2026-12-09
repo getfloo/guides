@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: example-web
+    rootDir: web
+    startCommand: python3 app.py
+  - type: worker
+    name: example-worker
+    rootDir: worker
+    startCommand: python3 worker.py

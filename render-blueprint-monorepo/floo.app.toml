@@ -1,0 +1,12 @@
+[app]
+name = "blueprint-replay"
+[services.web]
+type = "web"
+path = "./web"
+port = 8000
+ingress = "public"
+command = "python3 app.py"
+[services.worker]
+type = "worker"
+path = "./worker"
+command = "python3 worker.py"
