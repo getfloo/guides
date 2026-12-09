@@ -35,3 +35,7 @@ captures, fees and refunds, then flag differences against separate deposit rows.
 [Diagnose API route prefixes](api-prefix) ·
 [Verify a scoped Postgres read-only role](postgres-read-role) ·
 [Track partial return refunds](partial-return-refunds).
+
+[Send an HTTP task to a separate worker](http-to-worker) ·
+[Keep audit history after rolling back app code](audit-log-rollback) ·
+[Apply delayed warehouse acknowledgments](warehouse-ack).
