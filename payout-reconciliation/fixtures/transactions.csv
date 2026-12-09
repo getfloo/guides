@@ -1,0 +1,9 @@
+payout_id,transaction_id,order_id,type,cents
+PAY-01,T-001,ORDER-01,capture,10000
+PAY-01,T-002,ORDER-01,fee,-320
+PAY-01,T-003,ORDER-01,refund,-2500
+PAY-01,T-004,ORDER-02,capture,5000
+PAY-01,T-005,ORDER-02,fee,-175
+PAY-02,T-006,ORDER-03,capture,4500
+PAY-02,T-007,ORDER-03,fee,-150
+PAY-02,T-008,ORDER-02,refund,-1000
