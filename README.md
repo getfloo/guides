@@ -8,5 +8,8 @@ Runnable companions to the [Floo Guides](https://getfloo.com/docs/guides/overvie
 | [Sandbox preview listener](sandbox-preview) | A local HTTP probe fails on the wrong port and returns 204 on the listening port. |
 | [Postgres dump import](postgres-import) | A full dump conflicts with an existing schema. A data-only import succeeds and the next generated ID is unused. |
 | [Missing cron output](cron-job) | A missing command fails in the container. The corrected command exits successfully and writes a report. |
+| [Container listening port](container-port) | Probe a wrong port and loopback bind, then verify the fixed listener. |
+| [Monorepo build context](monorepo-context) | Build and run a service that imports a sibling package. |
+| [Supplier sync retries](supplier-sync) | Commit stock and cursor together, then replay duplicates and stale data. |
 
 The [preview migration](https://github.com/getfloo/postgres-preview-example) and [sandbox CSV follow-up](https://github.com/getfloo/sandbox-csv-followup-example) examples have their own repositories.
