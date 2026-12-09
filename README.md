@@ -16,3 +16,7 @@ The [preview migration](https://github.com/getfloo/postgres-preview-example) and
 
 [Reconcile ecommerce payouts by order](payout-reconciliation): allocate synthetic
 captures, fees and refunds, then flag differences against separate deposit rows.
+
+[Stage and retry a Postgres CSV import](csv-postgres-staging) ·
+[Keep a business-day schedule across DST](business-day-schedule) ·
+[Reserve the last item under concurrent checkouts](last-item-reservation).
