@@ -12,6 +12,8 @@ Runnable companions to the [Floo Guides](https://getfloo.com/docs/guides/overvie
 | [Monorepo build context](monorepo-context) | Build and run a service that imports a sibling package. |
 | [Supplier sync retries](supplier-sync) | Commit stock and cursor together, then replay duplicates and stale data. |
 
+[Compare CI cost per passing commit](cost-per-passing-attempt#which-runner-costs-less-per-passing-commit), [verify the commit at the app URL](verify-release-sha) and [test reads and writes after a rollback](rollback-after-failing-release).
+
 The [preview migration](https://github.com/getfloo/postgres-preview-example) and [sandbox CSV follow-up](https://github.com/getfloo/sandbox-csv-followup-example) examples have their own repositories.
 
 [Reconcile ecommerce payouts by order](payout-reconciliation): allocate synthetic

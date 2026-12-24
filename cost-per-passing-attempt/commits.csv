@@ -1,0 +1,11 @@
+trial,sha,run,attempt,job,result,charge,unit
+A,abc,10,1,node,success,0.02,USD
+A,abc,10,1,postgres,failure,0.03,USD
+A,abc,10,2,postgres,success,0.03,USD
+A,abc,10,3,postgres,success,0.03,USD
+A,def,11,1,node,success,0.02,USD
+A,def,11,1,postgres,cancelled,0.01,USD
+B,abc,20,1,node,success,0.04,USD
+B,abc,20,1,postgres,success,0.05,USD
+B,def,21,1,node,success,0.04,USD
+B,def,21,1,postgres,success,0.05,USD
