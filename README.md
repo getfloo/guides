@@ -4,6 +4,7 @@ Runnable companions to the [Floo Guides](https://getfloo.com/docs/guides/overvie
 
 | Example | What it checks |
 |---|---|
+| [Move one GitHub Actions job](worker-recovery-ci) | A Postgres worker loses its connection before commit. Retry the job and verify an exact runner rollback. |
 | [Frontend build arguments](frontend-env-var) | The Docker build stage writes the public value into a browser asset. |
 | [Sandbox preview listener](sandbox-preview) | A local HTTP probe fails on the wrong port and returns 204 on the listening port. |
 | [Postgres dump import](postgres-import) | A full dump conflicts with an existing schema. A data-only import succeeds and the next generated ID is unused. |
