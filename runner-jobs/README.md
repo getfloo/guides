@@ -17,6 +17,8 @@ The sample uses invented amounts. Job 102 waited 5 seconds and ran for 35. The r
 
 For your own data, pipe one saved [runner jobs response](https://getfloo.com/docs/api-reference/github-runners/list-github-runner-jobs) into `report.py`. Keep repository names and costs private. It reads the newest 50 jobs at most. The same job can appear in successive snapshots with a later cost. Keep the latest row per job ID before totaling. The API can miss jobs between snapshots. Use the org's period summary for the monthly figure.
 
+[Compare two complete workflow cost periods](periods) and see why a missing page invalidates the comparison.
+
 [Compare cost per passing revision](receipts.md) with the same required tests, covered lines and branches.
 
 ## Check a cache restore on a single repository
