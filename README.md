@@ -4,6 +4,7 @@ Runnable companions to the [Floo Guides](https://getfloo.com/docs/guides/overvie
 
 | Example | What it checks |
 |---|---|
+| [Customer hostname handoff](customer-hostname) | Reject a previous customer’s proof even when a retained certificate is active. |
 | [Frontend build arguments](frontend-env-var) | The Docker build stage writes the public value into a browser asset. |
 | [Sandbox preview listener](sandbox-preview) | A local HTTP probe fails on the wrong port and returns 204 on the listening port. |
 | [Postgres dump import](postgres-import) | A full dump conflicts with an existing schema. A data-only import succeeds and the next generated ID is unused. |
