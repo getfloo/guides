@@ -28,3 +28,5 @@ The local tests run the Python workload with a missing marker, a matching marker
 Remove the probe workflow when done. Restore any changed label on a new commit. Revoke the trial repository's access separately if needed.
 
 For a Node job, [compare npm restore rates and cost per passing job](node-cache) on two runners.
+
+[Separate first-job wait and test time](attempts) and keep the failed attempt when a run passes on retry.
