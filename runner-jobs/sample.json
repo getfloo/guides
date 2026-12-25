@@ -1,0 +1,66 @@
+{
+  "period": {
+    "period_start": "2026-12-01T00:00:00Z",
+    "jobs": 2,
+    "minutes": 1.1,
+    "cost_usd": 0.014
+  },
+  "jobs": [
+    {
+      "job_id": 104,
+      "repo": "example/api",
+      "label": "floo-2vcpu-4gib-ubuntu-2404",
+      "status": "queued",
+      "queued_at": "2026-12-10T10:03:00Z",
+      "started_at": null,
+      "completed_at": null,
+      "cost_usd": null,
+      "workflow": "Example CI",
+      "name": "Inventory",
+      "url": null,
+      "waiting_reason": null
+    },
+    {
+      "job_id": 103,
+      "repo": "example/web",
+      "label": "floo-2vcpu-4gib-ubuntu-2404",
+      "status": "running",
+      "queued_at": "2026-12-10T10:02:00Z",
+      "started_at": "2026-12-10T10:02:12Z",
+      "completed_at": null,
+      "cost_usd": 0.003,
+      "workflow": "Example CI",
+      "name": "Inventory",
+      "url": null,
+      "waiting_reason": null
+    },
+    {
+      "job_id": 102,
+      "repo": "example/api",
+      "label": "floo-main-2vcpu-4gib-ubuntu-2404",
+      "status": "success",
+      "queued_at": "2026-12-10T10:01:00Z",
+      "started_at": "2026-12-10T10:01:05Z",
+      "completed_at": "2026-12-10T10:01:40Z",
+      "cost_usd": 0.012,
+      "workflow": "Example CI",
+      "name": "Inventory",
+      "url": null,
+      "waiting_reason": null
+    },
+    {
+      "job_id": 101,
+      "repo": "example/web",
+      "label": "floo-2vcpu-4gib-ubuntu-2404",
+      "status": "failure",
+      "queued_at": "2026-11-30T10:00:00Z",
+      "started_at": "2026-11-30T10:00:15Z",
+      "completed_at": "2026-11-30T10:00:55Z",
+      "cost_usd": 0.015,
+      "workflow": "Example CI",
+      "name": "Inventory",
+      "url": null,
+      "waiting_reason": null
+    }
+  ]
+}

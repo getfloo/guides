@@ -1,0 +1,4 @@
+self-hosted-runner:
+  labels:
+    - floo-2vcpu-4gib-ubuntu-2404
+    - floo-main-2vcpu-4gib-ubuntu-2404
