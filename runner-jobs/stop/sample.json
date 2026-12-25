@@ -1,0 +1,15 @@
+{
+  "cap": {"success": true, "data": {"spend_cap_cents": 5000, "spend_cap_policy": "hard_stop", "spend_cap_exceeded": true}},
+  "before": {"jobs": [
+    {"job_id": 1, "status": "queued", "cost_usd": null},
+    {"job_id": 2, "status": "running", "cost_usd": 0.001},
+    {"job_id": 3, "status": "queued", "cost_usd": null},
+    {"job_id": 4, "status": "queued", "cost_usd": null}
+  ]},
+  "after": {"jobs": [
+    {"job_id": 1, "status": "queued", "waiting_reason": "Example org limit", "cost_usd": null},
+    {"job_id": 2, "status": "cancelled", "started_at": "2026-12-01T00:00:00Z", "completed_at": "2026-12-01T00:00:30Z", "cost_usd": 0.00175},
+    {"job_id": 3, "status": "cancelled", "started_at": null, "completed_at": "2026-12-01T00:00:31Z", "cost_usd": null},
+    {"job_id": 5, "status": "running", "cost_usd": null}
+  ]}
+}
