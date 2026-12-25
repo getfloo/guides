@@ -26,3 +26,5 @@ The local tests run the Python workload with a missing marker, a matching marker
 5. Compare queue time, run time and cost by job ID in the [Runners dashboard](https://app.getfloo.com/runners) or jobs response. One pair cannot establish a queue advantage. The marker tests restoration, not build speed.
 
 Remove the probe workflow when done. Restore any changed label on a new commit. Revoke the trial repository's access separately if needed.
+
+For a Node job, [compare npm restore rates and cost per passing job](node-cache) on two runners.

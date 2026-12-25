@@ -1,0 +1,25 @@
+# Can better cache reuse beat faster jobs?
+
+Run this from the repository root with Python 3.10 or later. The local comparison reads a CSV. The tests exercise the restore classifier with synthetic action outputs. Neither command starts a workflow or installs packages.
+
+```bash
+python3 -B runner-jobs/node-cache/compare.py
+python3 -B runner-jobs/node-cache/test_compare.py
+```
+
+| Invented runner | Exact hits | Mean run on hit | Mean run on miss | Queue plus run, mean | Total / passes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A | 1/5 | 20 s | 100 s | 92 s | $0.42 / 4 = $0.105 |
+| B | 4/5 | 40 s | 120 s | 59 s | $0.28 / 4 = $0.070 |
+
+A finishes sooner for either cache state. B has more hits, so it costs less per passing job in this sample. Each runner paid for one failure. These are synthetic charges, independent of any provider's prices.
+
+## Collect comparable attempts
+
+1. Use [compare.yml](compare.yml) only on a trusted private repository with public npm dependencies, a root `package-lock.json`, an exact Node version in `.nvmrc` and a read-only `npm test`. [Connect one repository](https://getfloo.com/docs/cli/runners) and confirm the Floo label is available. Keep required checks in place.
+2. Save the file as `.github/workflows/npm-comparison.yml` on the default branch. Each manual dispatch on that branch starts two potentially billable jobs. Check the SHA, Node and npm versions, lockfile digest and test selection on both sides before using the results.
+3. [setup-node](https://github.com/actions/setup-node/blob/8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/src/cache-restore.ts#L30-L74) restores npm's package cache. Keep `npm ci` on hits. The workflow reports `exact` when both nonempty keys match, `partial` on another restored key, `miss` on a confirmed miss and `unknown` for missing or inconsistent output. Inspect the post-job save on a miss. Repeat on the same revision and record what restored. A second run can miss too.
+4. Copy [sample.csv](sample.csv) and replace every row. Give the two attempts from each dispatch or rerun the same unique pair ID. Include failures and cancellations. Use `unknown` when setup never ran. Record seconds from queue to start and from start to end. Only enter zero for a verified zero. Wait for settled charges in USD, using the same allowance and overhead policy on both sides. Keep unresolved rows for investigation before comparing.
+5. Run `python3 -B runner-jobs/node-cache/compare.py attempts.csv`. Compare within each restore state and over the expected mix. Exact hit rate excludes unknowns. The overall cost per pass includes all charged attempts. A group without passes returns null. Check the [runner jobs window](https://getfloo.com/docs/cli/runners#what-did-each-repository-spend) before reconciling costs.
+
+Remove the temporary workflow. If you moved a required check, restore its original runner label on a new commit and verify the new run. To check syntax locally with actionlint, run `actionlint -config-file runner-jobs/node-cache/actionlint.yaml runner-jobs/node-cache/compare.yml`.
