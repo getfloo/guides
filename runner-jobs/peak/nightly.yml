@@ -1,0 +1,26 @@
+name: Nightly regression
+on:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: nightly-regression
+  cancel-in-progress: false
+jobs:
+  regression:
+    name: nightly-regression
+    if: github.event.repository.private && !github.event.repository.fork
+    runs-on: floo-2vcpu-4gib-ubuntu-2404
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test this scheduled revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = schedule
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -B runner-jobs/peak/test_plan.py
