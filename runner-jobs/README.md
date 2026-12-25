@@ -37,6 +37,8 @@ For a Node job, [compare npm restore rates and cost per passing job](node-cache)
 
 [Check for files left by a previous job](contributors) and rehearse a read-only PR check.
 
+[Split a peak batch between GitHub and Floo](peak) and keep nightly tests separate from release checks.
+
 [Verify 20 shard reports](shards) and measure release job waits.
 
 ## Compare a four-core Rust build

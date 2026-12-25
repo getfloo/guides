@@ -1,0 +1,41 @@
+name: Check a release candidate
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Full commit SHA from the review
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  candidate:
+    name: release-check
+    runs-on: floo-main-2vcpu-4gib-ubuntu-2404
+    timeout-minutes: 5
+    steps:
+      - name: Require the reviewed revision on the protected default branch
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PRIVATE_REPO: ${{ github.event.repository.private }}
+          IS_FORK: ${{ github.event.repository.fork }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$PRIVATE_REPO" = true
+          test "$IS_FORK" = false
+          test "$GITHUB_REF" = "refs/heads/${DEFAULT_BRANCH:?}"
+          test "$GITHUB_REF_PROTECTED" = true
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$GITHUB_SHA" = "$REVIEWED_SHA"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Retest the exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -B runner-jobs/peak/test_plan.py
