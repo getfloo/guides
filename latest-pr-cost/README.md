@@ -22,3 +22,28 @@ The two rates are alternatives applied to one invented trace. As of December 25,
 To adapt the example, replace HEADS with each PR's final head at a fixed cutoff and edit the job rows. Use a single repository, one complete two-job workflow per attempt and an increasing attempt number per PR. Record explicit zeroes only for verified unstarted jobs. Partial job reruns, merge queues and parallel workflows require a different model. Missing entire attempts cannot be detected. Reconcile the export with both providers' final billing records before comparing paid amounts in one currency.
 
 [Compare one job without changing required checks](https://getfloo.com/docs/guides/github-actions-runners#compare-one-github-actions-job-on-floo-and-ubuntu).
+
+## Should a docs edit start every job in a monorepo?
+
+Run `python3 latest-pr-cost/test_select_ci.py` from the repo root. The test makes disposable local Git commits. It exercises a file edit while a different commit is checked out, a shared dependency change, missing history, a rename, a filename with a newline, a symlink, and a merge group. It checks 300 combinations of event, classifier status, decision and suite status.
+
+Use only plain prose files you have proved do not feed application code, generated files, test inputs or your build. The example permits edits to two existing, non-executable files by exact name. Rename detection is off, so a rename appears as a delete and an add. The parser reads NUL-delimited records. An empty diff, a base outside the head's ancestry, a missing commit or any other ambiguity selects the full suite.
+
+In a checkout with both exact GitHub event commits, run this with a trusted copy of the policy. The shell variables are the full base and head commit IDs supplied by the PR event.
+
+```bash
+python3 latest-pr-cost/select_ci.py classify pull_request "$BASE_SHA" "$HEAD_SHA"
+```
+
+Use the exact PR base and head SHAs to select work. Keep the tested merge SHA with the result. For a merge queue run all checks on the merge group's SHA. If the test checkout itself is unavailable, fail the check. Never let the proposed change supply the policy, result gate or workflow that authorizes its own skip.
+
+[GitHub's required-check rules](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks) distinguish a skipped workflow from a skipped job. Keep the workflow eligible to run. Require an always-evaluated job with direct dependencies on both the classifier and the suite. Read the classifier result, its decision and the suite result independently. For a matrix, verify every required member. The example models a single suite job.
+
+The gate command exits zero for an intentional skip and nonzero for an unexpected skip. Try the second command with a merge group.
+
+```bash
+python3 latest-pr-cost/select_ci.py gate pull_request success docs skipped
+python3 latest-pr-cost/select_ci.py gate merge_group success full success
+```
+
+In the cost example, only PR 17's old head a qualifies for a skip. Both final heads still run both checks. The cancelled attempt and the failure on PR 18 still count. We remove 12 and 44 seconds, then add five three-second classifiers and four three-second gates. The cancelled run is assumed to stop before its gate starts. Total job seconds drop from 249 to 220, but per-job rounding raises GitHub minutes from 10 to 17. These are invented durations. Use the actual charges for all started jobs, including any gate that runs after cancellation.
