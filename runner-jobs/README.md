@@ -56,3 +56,5 @@ For a Node job, [compare npm restore rates and cost per passing job](node-cache)
 [Replay 300 Go subtests across cache states](go-cache) and [check Terraform plan exit codes offline](terraform).
 
 [Rebuild a Maven project offline](maven) and [compare two C++ build sizes](cpp).
+
+[Compare public and private CI costs and account for overnight deadlines](mix.md).
