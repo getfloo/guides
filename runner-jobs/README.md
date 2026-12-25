@@ -44,3 +44,5 @@ For a Node job, [compare npm restore rates and cost per passing job](node-cache)
 [Compare requested previews with previews on every push](preview-demand) while required checks stay fixed.
 
 [Check a pnpm workspace from its saved store](node-cache#can-a-fresh-pnpm-workspace-build-with-only-the-saved-store) and [test Python with Postgres and Redis](python-services).
+
+[Check intended cache access](node-cache#did-a-cache-miss-mean-the-job-lacked-read-access), [compare local Buildx manifests](image) and [exercise two Playwright contexts](browser).

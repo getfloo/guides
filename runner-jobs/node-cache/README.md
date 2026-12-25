@@ -41,3 +41,31 @@ The [workspace](pnpm) has two packages. The report imports the billing function 
 The clock covers the install command only. It excludes copying the store and running the report. This local test cannot establish hosted cache hit rate or job speed.
 
 For a real PR, make the same pnpm version available before the [setup-node cache step](https://github.com/actions/setup-node#caching-global-packages-data). Use `cache: pnpm` with `cache-dependency-path: pnpm-lock.yaml` for a shared root lock. Point to the actual file if nested. Run `pnpm install --frozen-lockfile` on every attempt. Compare the same commit, lock digest and report on each runner. Track exact restores and misses separately using the [matched attempt procedure](#collect-comparable-attempts).
+
+## Did a cache miss mean the job lacked read access?
+
+A green job can skip both cache actions. Run the synthetic acceptance checks with Python 3.10 or later from the repository root.
+
+```bash
+python3 -B runner-jobs/node-cache/modes.py
+```
+
+The two tests cover the [four explicit GitHub modes](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#controlling-cache-access-with-cache-mode) and six negative cases. They check a model only. They do not inspect tokens or call a cache service.
+
+| Effective cache-mode | Known seed | Save a new key | Later reader finds new key |
+|---|---|---|---|
+| read | hit | skipped | no |
+| none | skipped | skipped | no |
+| write | hit | saved | yes |
+| write-only | skipped | saved | yes |
+
+### Held acceptance trial for a trusted private workflow
+
+Leave this trial off until you approve the job costs. Use one reviewed default branch, a manual trigger and the same runner label, ref and action versions throughout. Keep credentials and build inputs out of the fixture. Never grant writes to untrusted code.
+
+1. Seed one harmless text marker using a trusted writer. Use a fresh key prefix for this trial. Confirm an exact hit from a separate reader with the same path.
+2. For each explicit job mode, use separate restore and save steps. Restore that seed by exact key with no fallback. Then try to save a different marker under a new key unique to the mode. Run the same frozen install and tests even when restore is skipped.
+3. In a later read job, check each new key and its contents. Recheck the seed. If the control misses or the cache backend changed, discard the trial. A miss alone cannot establish denial.
+4. Compare action logs and the later reads with the table. Record a skipped action separately from a permitted miss. A shell step cannot read the action-only `ACTIONS_CACHE_MODE` variable. Never print the job token.
+
+Keep the existing read-only defaults on untrusted triggers. For a reusable workflow, set the limit on the calling job. Confirm the [Floo cache path](https://getfloo.com/docs/cli/runners#can-pr-checks-and-releases-use-separate-runners) and any fallback before reporting a result.
