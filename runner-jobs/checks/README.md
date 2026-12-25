@@ -8,6 +8,8 @@ echo '{"data":{"labels":["floo-2vcpu-4gib-ubuntu-2404"]}}' |
 python3 -B runner-jobs/checks/test_check_inputs.py
 ```
 
+[Diagnose a skipped or queued comparison](dispatch.md) before changing runner access.
+
 ## Check one matrix entry before dispatch
 
 For a connected org, read the [current labels](https://getfloo.com/docs/cli/runners) without starting a job.
