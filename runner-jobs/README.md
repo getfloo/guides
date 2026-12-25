@@ -31,6 +31,8 @@ For a Node job, [compare npm restore rates and cost per passing job](node-cache)
 
 [Separate first-job wait and test time](attempts) and keep the failed attempt when a run passes on retry.
 
+[Check for files left by a previous job](contributors) and rehearse a read-only PR check.
+
 [Verify 20 shard reports](shards) and measure release job waits.
 
 ## Compare a four-core Rust build
