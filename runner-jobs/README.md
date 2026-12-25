@@ -1,0 +1,28 @@
+# Can one GitHub org split PR checks from releases and see what each job cost?
+
+Use one Floo label per job. The two labels in [trial.yml](trial.yml) request the same 2 vCPU and 4 GiB size. Use `floo-2vcpu-4gib-ubuntu-2404` for checks and `floo-main-2vcpu-4gib-ubuntu-2404` for releases. A default-branch job on the second label gets queue preference. Both draw on the org's capacity. Any eligible workflow can request the second label. Keep release approval and secrets behind a [protected environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
+
+## Read a sample without running Actions
+
+From the repository root with Python 3.10 or later, run
+
+```bash
+python3 -B runner-jobs/report.py < runner-jobs/sample.json
+python3 -B runner-jobs/test_check.py
+```
+
+The sample uses invented amounts. Job 102 waited 5 seconds and ran for 35. The report keeps the failed job's cost, separates the running job's provisional amount and leaves an unpriced job's cost null. The older job falls outside the current month. The snapshot and monthly total cover different jobs.
+
+For your own data, pipe one saved [runner jobs response](https://getfloo.com/docs/api-reference/github-runners/list-github-runner-jobs) into `report.py`. Keep repository names and costs private. It reads the newest 50 jobs at most. The same job can appear in successive snapshots with a later cost. Keep the latest row per job ID before totaling. The API can miss jobs between snapshots. Use the org's period summary for the monthly figure.
+
+## Check a cache restore on a single repository
+
+The local tests run the Python workload with a missing marker, a matching marker and a marker for another revision. They never call GitHub or Floo. With actionlint installed, run `actionlint -config-file runner-jobs/actionlint.yaml runner-jobs/trial.yml` to check the workflow syntax.
+
+1. [Check the installation](https://getfloo.com/docs/cli/runners) and confirm both labels appear in `floo runners list`. Use one trusted private repository. Each attempt starts two billable jobs.
+2. Save `trial.yml` as `.github/workflows/runner-probe.yml` on the default branch. Leave existing required jobs alone. Dispatch **Check runner labels and cache** on that branch.
+3. Both jobs must print the same SHA and `rows=2 units=10`. The first attempt uses a new key for each label. Confirm the post-job cache save succeeded.
+4. To check restoration, choose **Re-run all jobs** on that run. A new dispatch changes the run ID and the keys. Look for `exact_hit=True` on each rerun. A miss still runs the import. A hit with a marker for the wrong label or revision fails.
+5. Compare queue time, run time and cost by job ID in the [Runners dashboard](https://app.getfloo.com/runners) or jobs response. One pair cannot establish a queue advantage. The marker tests restoration, not build speed.
+
+Remove the probe workflow when done. Restore any changed label on a new commit. Revoke the trial repository's access separately if needed.
