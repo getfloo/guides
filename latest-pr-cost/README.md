@@ -47,3 +47,25 @@ python3 latest-pr-cost/select_ci.py gate merge_group success full success
 ```
 
 In the cost example, only PR 17's old head a qualifies for a skip. Both final heads still run both checks. The cancelled attempt and the failure on PR 18 still count. We remove 12 and 44 seconds, then add five three-second classifiers and four three-second gates. The cancelled run is assumed to stop before its gate starts. Total job seconds drop from 249 to 220, but per-job rounding raises GitHub minutes from 10 to 17. These are invented durations. Use the actual charges for all started jobs, including any gate that runs after cancellation.
+
+## Does the estimate match the GitHub bill?
+
+Run from the repository root with Python 3.10 or newer. The inputs in [billing.py](billing.py) are synthetic. The script reads no files or credentials.
+
+```bash
+python3 -B latest-pr-cost/billing.py
+python3 -B latest-pr-cost/test_billing.py
+```
+
+| Workflow | Estimated minutes | Gross USD | Discount USD | Net USD | Passing final revisions | Net per pass USD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| a.yml | 4 | 0.024 | 0.006 | 0.018 | 1 of 2 | 0.018 |
+| b.yml | 3 | 0.018 | 0 | 0.018 | 2 of 2 | 0.009 |
+
+Both workflows run the same required check on the same two final PR heads. In A, a started cancellation takes 20 seconds, a failure 61 and its successful retry 31. [Round each job up](https://docs.github.com/en/billing/reference/actions-runner-pricing) to get 1 + 2 + 1 minutes. Rounding 112 seconds once gives only 2. An identical observation from a second job export adds nothing.
+
+1. For each variant, reserve a separate workflow path in the same private repository. Freeze the final head of each PR. Include started cancellations, failures and earlier revisions in spend. Keep one final observation per repository, run ID, attempt and job ID. The example expects one run per final head with one required job per attempt. Its last attempt determines the result. Zero passes gives an undefined ratio.
+2. Use a single [detailed usage report](https://docs.github.com/en/billing/reference/billing-reports) from GitHub's web interface, up to 31 days. Keep private exports local. The REST usage summary lacks `workflow_path`. Select one billing account, product, UTC day, repository and runner SKU. Normalize units and paths to the sample fields before comparing. Sum all matching usage rows across users and cost centers exactly once. The report has no run IDs.
+3. Check quantity and gross against the job estimate at the applicable unit rate. Subtract discounts, including covered usage, to check net. Stop on mismatches. Check the time boundary, unit price, skipped jobs and missing or overlapping exports. A missing run in both sources can escape detection.
+
+The ratio describes the workflow group. It cannot identify the charge for a particular PR. Compare settled external runner charges separately. The example excludes storage, subscriptions, tax, mixed SKUs, runs spanning UTC days and partial reruns of multi-job workflows.
