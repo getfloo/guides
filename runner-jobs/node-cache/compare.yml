@@ -1,0 +1,43 @@
+name: Compare npm cache restores
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.event.repository.private && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, floo-2vcpu-ubuntu-2404]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        id: node
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Record the npm restore
+        env:
+          HIT: ${{ steps.node.outputs.cache-hit }}
+          PRIMARY: ${{ steps.node.outputs.cache-primary-key }}
+          MATCHED: ${{ steps.node.outputs.cache-matched-key }}
+        run: |
+          cache=unknown
+          if [[ -n "$PRIMARY" && "$HIT" == true && -n "$MATCHED" ]]; then
+            cache=partial
+            if [[ "$MATCHED" == "$PRIMARY" ]]; then cache=exact; fi
+          elif [[ -n "$PRIMARY" && "$HIT" == false && -z "$MATCHED" ]]; then
+            cache=miss
+          fi
+          echo "sha=$GITHUB_SHA cache=$cache"
+          node --version
+          npm --version
+          sha256sum package-lock.json
+      - run: npm ci
+      - run: npm test

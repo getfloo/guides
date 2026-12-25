@@ -1,0 +1,11 @@
+pair,runner,cache,outcome,queue_s,run_s,cost_usd
+1,A,miss,pass,8,100,0.10
+1,B,miss,pass,3,120,0.12
+2,A,exact,pass,9,20,0.02
+2,B,exact,pass,2,40,0.04
+3,A,miss,pass,6,100,0.10
+3,B,exact,pass,4,40,0.04
+4,A,miss,fail,7,100,0.10
+4,B,exact,fail,3,40,0.04
+5,A,miss,pass,10,100,0.10
+5,B,exact,pass,3,40,0.04
