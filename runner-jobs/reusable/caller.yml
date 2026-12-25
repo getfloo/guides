@@ -1,0 +1,16 @@
+name: Try one reusable check
+on:
+  workflow_dispatch:
+    inputs:
+      use_floo:
+        description: Run the check on Floo instead of GitHub
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  trial:
+    if: github.event.repository.private && !github.event.repository.fork && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    uses: ./.github/workflows/reusable-check.yml
+    with:
+      use_floo: ${{ inputs.use_floo }}
