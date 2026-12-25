@@ -1,0 +1,49 @@
+name: Verify 20 shards
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  shard:
+    if: github.event.repository.private && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    name: shard-${{ matrix.index }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        index: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    runs-on: floo-2vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: python3 runner-jobs/shards/check.py --shard ${{ matrix.index }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: report-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.index }}
+          path: report.json
+          if-no-files-found: error
+          retention-days: 1
+
+  verify:
+    if: ${{ !cancelled() && github.event.repository.private && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    needs: shard
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: report-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: reports
+          merge-multiple: false
+          digest-mismatch: error
+      - run: python3 runner-jobs/shards/check.py --verify reports
+      - name: Require every matrix job to succeed
+        env:
+          SHARD_RESULT: ${{ needs.shard.result }}
+        run: test "$SHARD_RESULT" = success
