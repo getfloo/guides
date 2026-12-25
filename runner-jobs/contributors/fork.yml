@@ -1,0 +1,26 @@
+name: Check whitespace in a proposed merge
+on: pull_request
+permissions:
+  contents: read
+concurrency:
+  group: pr-whitespace-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  whitespace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Compare the merge commit to its first parent
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse --verify 'HEAD^2' >/dev/null
+          if ! git diff --no-ext-diff --no-textconv --check 'HEAD^1' HEAD -- >/dev/null; then
+            echo 'Whitespace check failed. Run git diff --check against the base locally.' >&2
+            exit 1
+          fi
+          echo 'whitespace check passed'

@@ -36,3 +36,5 @@ For a Node job, [compare npm restore rates and cost per passing job](node-cache)
 ## Compare a four-core Rust build
 
 [Build the monthly cost calculator twice](rust/README.md). Check the change in Cargo artifact reuse and compare the extra build time that a lower rate can absorb.
+
+[Check for files left by a previous job](contributors) and rehearse a read-only PR check.
