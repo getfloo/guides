@@ -69,3 +69,34 @@ Both workflows run the same required check on the same two final PR heads. In A,
 3. Check quantity and gross against the job estimate at the applicable unit rate. Subtract discounts, including covered usage, to check net. Stop on mismatches. Check the time boundary, unit price, skipped jobs and missing or overlapping exports. A missing run in both sources can escape detection.
 
 The ratio describes the workflow group. It cannot identify the charge for a particular PR. Compare settled external runner charges separately. The example excludes storage, subscriptions, tax, mixed SKUs, runs spanning UTC days and partial reruns of multi-job workflows.
+
+
+## What does a month of agent pushes cost in one monorepo?
+
+Run from the repository root with Python 3.10 or later.
+
+```bash
+python3 -B latest-pr-cost/monorepo.py
+python3 -B latest-pr-cost/test_monorepo.py
+```
+
+Count 100 contributors × 20 workdays × one PR per person per day in a private repository. Each PR has two draft pushes, a ready event and a final fix. All 2,000 final heads pass. Every twentieth head fails once at 120 seconds before the same 300-second test passes. These are invented durations. Keep the same required tests, target commits, lockfiles and cache conditions across providers.
+
+- Every push starts a suite. The draft suites stop after 20 and 61 billed seconds. In the gated variant both draft suites skip.
+- The ready suite stops when the final fix arrives. Use 0 for no suite VM, or substitute each provider's settled time. The model includes a three-second result job on **every** attempt, including drafts, cancellations and retries. Count only jobs that ran in your own export.
+- A draft skip cannot approve a merge. Require the final result job to check the suite's success on the ready revision. Keep merge queue and deployment workflows separate. See the [draft and concurrency policy](https://getfloo.com/docs/guides/github-actions-runners#cost-per-green-pr).
+
+| Policy | Ready suite seconds | GitHub min | Base seconds | GitHub USD | Depot USD | Floo Pro USD | Floo Team USD |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Every push | 60 | 26,300 | 918,300 | 139.80 | 200 | 53.57 | 250 |
+| Gated | 0 | 18,300 | 636,300 | 91.80 | 200 | 37.12 | 250 |
+| Gated | 60 | 20,300 | 756,300 | 103.80 | 200 | 44.12 | 250 |
+| Gated | 61 | 22,300 | 758,300 | 115.80 | 200 | 44.23 | 250 |
+
+Use two-vCPU Linux x64 jobs with 8 GB or 8 GiB memory that fit 8 GiB of disk. All providers get the same billed seconds before rounding. No other usage, storage charges, taxes, signup credits or negotiated discounts.
+
+- [GitHub Team](https://docs.github.com/en/billing/reference/product-usage-included) is already paid. Use the full $18 compute allowance once. [Round each job up](https://docs.github.com/en/billing/reference/actions-runner-pricing) at $0.006 per minute.
+- [Depot Startup](https://depot.dev/pricing) includes unlimited users and 20,000 runner minutes for $200. [depot-ubuntu-24.04](https://depot.dev/docs/github-actions/runner-types) adds $0.006 per minute above that, billed by the second.
+- [Floo](https://getfloo.com/docs/guides/github-actions-runners#runner-rates) bills each started VM by the second at 0.0035 credits per minute for `floo-2vcpu-ubuntu-2404`. [Pro and Team](https://getfloo.com/pricing) include 25 and 250 credits for $25 and $250, with $1 per extra credit. Card top-ups can differ. These scenarios assume up to five or 50 Floo builders respectively. If all 100 people need builder access, get a quote. GitHub contributors alone don't establish the plan or usable concurrency.
+
+With the gate and 60-second cancellation, 12,200 jobs consume 756,300 seconds. That's $0.02206 per passing head on Pro. To bound sensitivity, the final line adds 60 seconds per started Floo job, including result jobs. Pro reaches $86.82. Neither endpoint measures actual VM lifetime, queue time or cache speed. Replace the assumptions with settled charges before switching. Use the [workflow bill reconciliation](https://getfloo.com/docs/guides/github-actions-runners#billing-by-workflow) for GitHub.

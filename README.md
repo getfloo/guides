@@ -4,6 +4,7 @@ Runnable companions to the [Floo Guides](https://getfloo.com/docs/guides/overvie
 
 | Example | What it checks |
 |---|---|
+| [Regional CSV edits](regional-csv) | Roll back a whole file on a stale office revision and recognize a retry. |
 | [Customer hostname handoff](customer-hostname) | Reject a previous customer’s proof even when a retained certificate is active. |
 | [Frontend build arguments](frontend-env-var) | The Docker build stage writes the public value into a browser asset. |
 | [Sandbox preview listener](sandbox-preview) | A local HTTP probe fails on the wrong port and returns 204 on the listening port. |
