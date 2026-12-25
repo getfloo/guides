@@ -1,0 +1,7 @@
+pair,runner,cache,outcome,queue_s,run_s,cost_usd
+1,GitHub,miss,pass,0,180,0.018
+1,Floo,miss,pass,0,180,0.0105
+2,GitHub,exact,pass,0,60,0.006
+2,Floo,exact,pass,0,60,0.0035
+3,GitHub,exact,pass,0,60,0.006
+3,Floo,exact,pass,0,60,0.0035
