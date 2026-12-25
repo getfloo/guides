@@ -23,3 +23,21 @@ A finishes sooner for either cache state. B has more hits, so it costs less per 
 5. Run `python3 -B runner-jobs/node-cache/compare.py attempts.csv`. Compare within each restore state and over the expected mix. Exact hit rate excludes unknowns. The overall cost per pass includes all charged attempts. A group without passes returns null. Check the [runner jobs window](https://getfloo.com/docs/cli/runners#what-did-each-repository-spend) before reconciling costs.
 
 Remove the temporary workflow. If you moved a required check, restore its original runner label on a new commit and verify the new run. To check syntax locally with actionlint, run `actionlint -config-file runner-jobs/node-cache/actionlint.yaml runner-jobs/node-cache/compare.yml`.
+
+## Can a fresh pnpm workspace build with only the saved store?
+
+Use Node 26.15.0, pnpm 11.19.0 and Python 3.10 or later. Run from the repository root.
+
+```bash
+python3 -B runner-jobs/node-cache/pnpm_store.py
+```
+
+The [workspace](pnpm) has two packages. The report imports the billing function through a workspace link. The clock package uses `ms@2.1.3` from the npm registry. The cold install downloads that dependency. Installs use a frozen lockfile and disable lifecycle scripts.
+
+1. An empty store fails [offline](https://pnpm.io/cli/install).
+2. Install into a fresh store and build the report. Copy only the store into another clean checkout. Install offline and build again. Both reports must print minutes `[1,2,1]` and a total of 4.
+3. Change the dependency version in one package without updating the lock. The frozen install must reject that checkout even with the store available.
+
+The clock covers the install command only. It excludes copying the store and running the report. This local test cannot establish hosted cache hit rate or job speed.
+
+For a real PR, make the same pnpm version available before the [setup-node cache step](https://github.com/actions/setup-node#caching-global-packages-data). Use `cache: pnpm` with `cache-dependency-path: pnpm-lock.yaml` for a shared root lock. Point to the actual file if nested. Run `pnpm install --frozen-lockfile` on every attempt. Compare the same commit, lock digest and report on each runner. Track exact restores and misses separately using the [matched attempt procedure](#collect-comparable-attempts).

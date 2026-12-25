@@ -40,3 +40,5 @@ For a Node job, [compare npm restore rates and cost per passing job](node-cache)
 [Build the monthly cost calculator twice](rust/README.md). Check the change in Cargo artifact reuse and compare the extra build time that a lower rate can absorb.
 
 [Compare requested previews with previews on every push](preview-demand) while required checks stay fixed.
+
+[Check a pnpm workspace from its saved store](node-cache#can-a-fresh-pnpm-workspace-build-with-only-the-saved-store) and [test Python with Postgres and Redis](python-services).
