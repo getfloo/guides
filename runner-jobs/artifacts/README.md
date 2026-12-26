@@ -27,3 +27,36 @@ Keep the files in a trusted, connected private repository. Replace the producer'
 The template is inactive. To try it after reviewing the jobs, copy it to `.github/workflows/report.yml` on the default branch and dispatch **Check a report across runners** there. Both jobs can incur charges. It requests one day of artifact retention. Remove the trial workflow after checking the upload ID and verifier result. Keep release and publishing permissions out of the trial.
 
 For an artifact from [another run or repository](https://github.com/actions/download-artifact/blob/9000827ccba6bdab643e8b6fd33ac0654aef8333/README.md#download-artifacts-from-other-workflow-runs-or-repositories), confirm the source repository, run, attempt and trust boundary first. The action requires a token with Actions read access to that source. A runner installation does not grant the consumer access to a second repository. Never execute downloaded reports.
+
+## Can a fresh VM retry a test without rebuilding its package?
+
+Yes, when the earlier package is still available and the retry expects the same build input. Keep the artifact in GitHub so a new worker can fetch it. Record its ID and digest at upload. Check the exact checkout and the file the test selects from the archive.
+
+Run the [public pytest snapshot](retry.json) offline with Python 3.10+.
+
+```bash
+python3 -B runner-jobs/artifacts/retry.py
+python3 -B runner-jobs/artifacts/test_retry.py
+```
+
+| Job | Attempt | Observed result |
+| --- | ---: | --- |
+| [Package](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160152634943) | 1 | Uploaded `Packages` as artifact `17855476735` at 15:01:29 UTC on December 25, 2026 |
+| [Linux test](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160152824494) | 1 | Download succeeded, test failed |
+| [Same test](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160162231733) | 2 | Download succeeded at 15:25:35 UTC, test passed |
+
+The upload and both downloads logged the same ID and SHA-256 digest. The [workflow](https://github.com/pytest-dev/pytest/blob/f951e6e04bf76e85d35b97ed8bbf4664025b5f24/.github/workflows/test.yml#L285-L308) requests `Packages` by name. Both test logs identify the same `.tar.gz` source distribution for tox. GitHub reported PR head `1fb1f5d9`. All three checkouts used [merge commit `f951e6e0`](https://github.com/pytest-dev/pytest/commit/f951e6e04bf76e85d35b97ed8bbf4664025b5f24), which includes that head. [Pull request workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request) test the merge by default.
+
+The snapshot contains selected API and log fields, plus a separately computed source file digest. It checks the recorded download windows against GitHub's listed expiry of March 25, 2027 at 15:00:42 UTC. Logs and artifacts can disappear earlier. This replay establishes historical consistency. It cannot establish current availability, a trusted producer or the cause of the failure.
+
+### Verify the original archive while retained
+
+With GitHub CLI signed in and read access, stream the [artifact](https://docs.github.com/en/rest/actions/artifacts#download-an-artifact) to the checker. It verifies the 2,290,902-byte ZIP before reading the source distribution in memory. It writes and executes no package files.
+
+```bash
+gh api repos/pytest-dev/pytest/actions/artifacts/17855476735/zip | python3 -B runner-jobs/artifacts/retry.py --zip-stdin
+```
+
+For your own workflow, compare against digests from a trusted build. Rebuild if the input changed or is unavailable. If every test report must carry the current attempt number, [run every shard](../shards#try-the-matrix-on-one-private-repository) even when the package matches.
+
+The public package job lasted 22 seconds on a standard GitHub runner. Repeating that job alone at the same duration on `floo-4vcpu-ubuntu-2404` would use 0.002567 credits at [0.007 credits per minute](https://getfloo.com/docs/guides/github-actions-runners#runner-rates). This model excludes plan fees, test jobs and time outside the job window. The original public job was free.

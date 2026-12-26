@@ -1,0 +1,86 @@
+{
+  "artifact": {
+    "created_at": "2026-12-25T15:01:29Z",
+    "digest": "sha256:320a6685b177b0671eea867f966dd5569f9f9e54d075b882bf4f44bd698d41b4",
+    "expired": false,
+    "expires_at": "2027-03-25T15:00:42Z",
+    "id": 17855476735,
+    "name": "Packages",
+    "size_in_bytes": 2290902,
+    "workflow_run": {
+      "head_sha": "1fb1f5d97befb9d0250d72c104731d798fec8a8e",
+      "id": 51803666680
+    }
+  },
+  "merge": {
+    "parents": [
+      "083dabb1e5bd283e70a1fa1ed46cb44aecb95e61",
+      "1fb1f5d97befb9d0250d72c104731d798fec8a8e"
+    ],
+    "sha": "f951e6e04bf76e85d35b97ed8bbf4664025b5f24"
+  },
+  "source_file": "pytest-10.0.0.dev313+gf951e6e04.tar.gz",
+  "source_sha256": "ef432b390c961573004c455845060b0d77626da380cb06b31bac09a07288d6f6",
+  "jobs": [
+    {
+      "completed_at": "2026-12-25T15:01:38Z",
+      "conclusion": "success",
+      "head_sha": "1fb1f5d97befb9d0250d72c104731d798fec8a8e",
+      "id": 160152634943,
+      "name": "package",
+      "run_attempt": 1,
+      "run_id": 51803666680,
+      "started_at": "2026-12-25T15:01:16Z",
+      "checkout": "f951e6e04bf76e85d35b97ed8bbf4664025b5f24",
+      "artifact_id": 17855476735,
+      "digest": "sha256:320a6685b177b0671eea867f966dd5569f9f9e54d075b882bf4f44bd698d41b4",
+      "source": "pytest-10.0.0.dev313+gf951e6e04.tar.gz",
+      "step": {
+        "completed_at": "2026-12-25T15:01:34Z",
+        "conclusion": "success",
+        "name": "Build and Check Package",
+        "started_at": "2026-12-25T15:01:22Z"
+      }
+    },
+    {
+      "completed_at": "2026-12-25T15:03:35Z",
+      "conclusion": "failure",
+      "head_sha": "1fb1f5d97befb9d0250d72c104731d798fec8a8e",
+      "id": 160152824494,
+      "name": "build (ubuntu-py310-xdist)",
+      "run_attempt": 1,
+      "run_id": 51803666680,
+      "started_at": "2026-12-25T15:01:43Z",
+      "checkout": "f951e6e04bf76e85d35b97ed8bbf4664025b5f24",
+      "artifact_id": 17855476735,
+      "digest": "sha256:320a6685b177b0671eea867f966dd5569f9f9e54d075b882bf4f44bd698d41b4",
+      "source": "pytest-10.0.0.dev313+gf951e6e04.tar.gz",
+      "step": {
+        "completed_at": "2026-12-25T15:01:53Z",
+        "conclusion": "success",
+        "name": "Download Package",
+        "started_at": "2026-12-25T15:01:52Z"
+      }
+    },
+    {
+      "completed_at": "2026-12-25T15:27:12Z",
+      "conclusion": "success",
+      "head_sha": "1fb1f5d97befb9d0250d72c104731d798fec8a8e",
+      "id": 160162231733,
+      "name": "build (ubuntu-py310-xdist)",
+      "run_attempt": 2,
+      "run_id": 51803666680,
+      "started_at": "2026-12-25T15:25:24Z",
+      "checkout": "f951e6e04bf76e85d35b97ed8bbf4664025b5f24",
+      "artifact_id": 17855476735,
+      "digest": "sha256:320a6685b177b0671eea867f966dd5569f9f9e54d075b882bf4f44bd698d41b4",
+      "source": "pytest-10.0.0.dev313+gf951e6e04.tar.gz",
+      "step": {
+        "completed_at": "2026-12-25T15:25:35Z",
+        "conclusion": "success",
+        "name": "Download Package",
+        "started_at": "2026-12-25T15:25:33Z"
+      }
+    }
+  ]
+}
