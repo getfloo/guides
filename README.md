@@ -32,6 +32,7 @@ Browse the [Floo guides](https://getfloo.com/docs/guides/overview) for deploymen
 | [Postgres dump import](postgres-import) | A full dump conflicts with an existing schema. A data-only import succeeds and the next generated ID is unused. |
 | [Support dashboard reconnect](support-reconnect) | Reopen a WebSocket, replay missed updates and deny a revoked reader. |
 | [Missing cron output](cron-job) | A missing command fails in the container. The corrected command exits successfully and writes a report. |
+| [Laravel workers and Nuxt migrations](framework-release) | Recover an encrypted job after a key mismatch. Check the migration in the same image that served the Nuxt page. |
 | [Container listening port](container-port) | Probe a wrong port and loopback bind, then verify the fixed listener. |
 | [Monorepo build context](monorepo-context) | Build and run a service that imports a sibling package. |
 | [Supplier sync retries](supplier-sync) | Commit stock and cursor together, then replay duplicates and stale data. |

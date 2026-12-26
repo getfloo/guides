@@ -1,0 +1,9 @@
+*
+!package.json
+!package-lock.json
+!nuxt.config.ts
+!app/
+!server/
+!public/
+!migrate.mjs
+!migrations/

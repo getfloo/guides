@@ -1,0 +1,6 @@
+*
+!inputs/
+!inputs/*.php
+!inputs/check.sh
+!inputs/composer.json
+!inputs/composer.lock
