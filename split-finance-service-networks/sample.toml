@@ -1,0 +1,18 @@
+[app]
+name = "report-path-check"
+access_mode = "accounts"
+
+[services.web]
+type = "web"
+path = "."
+port = 8080
+
+[network.tailscale]
+auth_key_secret = "TAILSCALE_AUTHKEY"
+forward = ["db.example.internal:5432"]
+
+[services.ledger]
+type = "api"
+path = "api"
+port = 9000
+ingress = "internal"
