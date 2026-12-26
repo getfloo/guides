@@ -21,6 +21,25 @@ For your own data, pipe one saved [runner jobs response](https://getfloo.com/doc
 
 [Compare cost per passing revision](receipts.md) with the same required tests, covered lines and branches.
 
+## Why do December jobs and costs disagree?
+
+Run from the repository root with Python 3.10+. The three completed examples use synthetic amounts and a UTC month boundary.
+
+```bash
+python3 -B runner-jobs/month.py
+python3 -B runner-jobs/test_month.py
+```
+
+| Job | Queued | Started | Finished | Whole job | December charge |
+| --- | --- | --- | --- | ---: | ---: |
+| 101 | Nov 30 23:57 | Nov 30 23:59 | Dec 1 00:01 | $0.0070 | $0.0035 |
+| 102 | Nov 30 23:59 | Dec 1 00:01 | Dec 1 00:03 | $0.0070 | $0.0070 |
+| 103 | Dec 1 00:02 | Never | Cancelled Dec 1 00:03 | Unpriced | None |
+
+December counts one queued job (103), two minutes from jobs started in December (102) and $0.0105 from charge intervals beginning in December (101 and 102). An interval that begins in November stays there even if it ends in December.
+
+The example supplies the interval starts. The [jobs response](https://getfloo.com/docs/cli/runners#what-did-each-repository-spend) gives whole-job costs so far and a separate monthly total. You cannot reconstruct the split by prorating the displayed duration.
+
 ## Check a cache restore on a single repository
 
 The local tests run the Python workload with a missing marker, a matching marker and a marker for another revision. They never call GitHub or Floo. With actionlint installed, run `actionlint -config-file runner-jobs/actionlint.yaml runner-jobs/trial.yml` to check the workflow syntax.

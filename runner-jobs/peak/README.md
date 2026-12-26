@@ -27,6 +27,26 @@ Paid Pro and Team have [16 and 64 shared vCPUs](https://getfloo.com/docs/guides/
 
 Edit `Peak` in [plan.py](plan.py) to try different slot counts, durations and remaining GitHub minutes. The model assumes identical independent batches with fixed capacity and no retries. Include setup and teardown in slot occupancy. For an existing Floo plan, use only extra charges beyond the credits left for CI. Measure [time through verification](../shards#measure-a-completed-trial) and compare [the same passing revisions](../receipts.md) before moving work.
 
+## Can the release start during a nightly matrix?
+
+```bash
+python3 -B runner-jobs/peak/headroom.py
+python3 -B runner-jobs/peak/test_headroom.py
+```
+
+Suppose four vCPUs are already in use. Twelve nightly jobs each take five minutes on two vCPUs. Compare a batch running alone with a batch leaving room for one four-vCPU release check. The release size here differs from the two-vCPU template below.
+
+| Paid plan | Available VM placements | Release vCPUs | Nightly jobs at once | Earliest nightly finish |
+| --- | ---: | ---: | ---: | ---: |
+| Pro | 7 | 0 | 6 | 10 min |
+| Pro | 7 | 4 | 4 | 15 min |
+| Pro | 4 | 4 | 3 | 20 min |
+| Team | 4 | 4 | 3 | 20 min |
+
+Edit `other` and `available` in `headroom.py`. Count placements for this specific mix after other work. Use observed capacity as a scenario, never as a reservation. Changing plans adds vCPUs but cannot fix a separate placement constraint.
+
+A positive width is a candidate for [`strategy.max-parallel`](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations#defining-the-maximum-number-of-concurrent-jobs) on one matrix. At zero, defer the batch. Other workflows can still take the space. Queueing, setup, retries and a delayed schedule can push completion later.
+
 ## Separate a nightly run from release checks
 
 These two templates sit outside the active workflow directory. Both require trusted code. They run the local capacity tests as a small example. They never publish or request deployment credentials. Enabling them on GitHub can incur charges.
