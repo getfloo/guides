@@ -3,12 +3,13 @@ import argparse
 from contextlib import closing, contextmanager
 from http.client import HTTPConnection, IncompleteRead
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from threading import Thread
+from threading import Event, Thread
 from time import monotonic, sleep
 import unittest
 
 CSV = b"order,total\n42,91\n"
 REPORT_DELAY = 0.3
+FIRST = b"data: one\n\n"
 
 
 class Quiet(BaseHTTPRequestHandler):
@@ -36,6 +37,15 @@ class Origin(Quiet):
             return
 
         self.start(200, "text/event-stream")
+        if self.path in ("/idle", "/cancel"):
+            self.wfile.write(FIRST)
+            self.wfile.flush()
+            # No more tokens. Require the proxy to release the origin socket.
+            self.connection.settimeout(5)
+            if self.connection.recv(1) == b"":
+                self.server.stopped.set()
+            return
+
         for i, token in enumerate((b"one", b"two", b"done")):
             if i:
                 sleep(1)
@@ -50,6 +60,8 @@ class Origin(Quiet):
 class Proxy(Quiet):
     def do_GET(self):
         wait = 0.1 if self.path == "/late" else 300
+        if self.path in ("/idle", "/cancel"):
+            wait = 0.25 if self.path == "/idle" else 4
         with closing(HTTPConnection(*self.server.origin, timeout=wait)) as conn:
             conn.request("GET", self.path)
             try:
@@ -60,7 +72,21 @@ class Proxy(Quiet):
             with response:
                 self.start(response.status, response.getheader("Content-Type"),
                            response.getheader("Content-Length"))
-                if self.path == "/cut":
+                if self.path in ("/idle", "/cancel"):
+                    self.wfile.write(response.read(len(FIRST)))
+                    self.wfile.flush()
+                    if self.path == "/idle":
+                        try:
+                            response.read(1)
+                        except TimeoutError:
+                            # Already sent 200. End the incomplete stream.
+                            self.server.interrupted.set()
+                    else:
+                        # This synthetic GET has no body or pipelined requests.
+                        self.connection.settimeout(3)
+                        if self.connection.recv(1) == b"":
+                            self.server.interrupted.set()
+                elif self.path == "/cut":
                     self.wfile.write(response.read(5))
                 elif self.path == "/buffer":
                     self.wfile.write(response.read())
@@ -71,9 +97,11 @@ class Proxy(Quiet):
 
 
 @contextmanager
-def serve(handler, origin=None):
+def serve(handler, origin=None, *, stopped=None, interrupted=None):
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         server.origin = origin
+        server.stopped = stopped
+        server.interrupted = interrupted
         thread = Thread(target=server.serve_forever, args=(0.025,))
         thread.start()
         try:
@@ -85,8 +113,9 @@ def serve(handler, origin=None):
 
 class LocalHTTP(unittest.TestCase):
     def setUp(self):
-        origin = self.enterContext(serve(Origin))
-        address = self.enterContext(serve(Proxy, origin))
+        self.stopped, self.interrupted = Event(), Event()
+        origin = self.enterContext(serve(Origin, stopped=self.stopped))
+        address = self.enterContext(serve(Proxy, origin, interrupted=self.interrupted))
         self.client = self.enterContext(closing(HTTPConnection(*address, timeout=310)))
 
     def get(self, path):
@@ -146,6 +175,21 @@ class Stream(LocalHTTP):
         self.assertEqual([s for s, _ in events], [b"one", b"two", b"done"])
         self.assertGreaterEqual(events[0][1], 2)
         self.assertLess(events[-1][1] - events[0][1], 0.5)
+
+    def test_idle_after_headers(self):
+        events = self.observe("/idle")
+        self.assertEqual([s for s, _ in events], [b"one"])
+        self.assertTrue(self.interrupted.is_set(), "expected a proxy read timeout")
+        self.assertTrue(self.stopped.wait(2), "origin connection still open")
+
+    def test_cancel_after_first_event(self):
+        response = self.get("/cancel")
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.read(len(FIRST)), FIRST)
+        response.close()
+        self.client.close()
+        self.assertTrue(self.interrupted.wait(2), "proxy missed the client close")
+        self.assertTrue(self.stopped.wait(2), "origin connection still open")
 
     def test_unfinished(self):
         events = self.observe("/unfinished")
