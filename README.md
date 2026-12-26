@@ -17,6 +17,7 @@ Browse the [Floo guides](https://getfloo.com/docs/guides/overview) for deploymen
 
 | Example | What it checks |
 |---|---|
+| [Portal recovery](portal-recovery) | Trace log exports and verify the first authorized file read after a restore. |
 | [Regional CSV edits](regional-csv) | Roll back a whole file on a stale office revision and recognize a retry. |
 | [Customer hostname handoff](customer-hostname) | Reject a previous customer’s proof even when a retained certificate is active. |
 | [Frontend build arguments](frontend-env-var) | The Docker build stage writes the public value into a browser asset. |
