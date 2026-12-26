@@ -1,0 +1,4 @@
+[cron.export-report]
+schedule = "0 3 * * *"
+command = "python3 export.py"
+service = "web"
