@@ -139,5 +139,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("case", choices=cases)
     case = parser.parse_args().case
-    with postgres() as db:
+    with postgres(image=PG19) as db:
+        version = sql(db, "SELECT version();")
+        check(sql(db, "SHOW server_version_num;") == "190000",
+              f"expected PostgreSQL 19.0, got {version}")
+        print(version)
         cases[case](db)

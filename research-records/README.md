@@ -2,6 +2,7 @@
 
 Run each command from the repository root with Docker and Python 3.10+.
 Each starts and removes a network-isolated Postgres 19.0 container.
+Each check prints the server version and stops if it differs from 19.0.
 All records and file contents are synthetic. No cloud credentials are used.
 
 ## Check two restore receipts
