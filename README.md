@@ -17,6 +17,8 @@ Browse the [Floo guides](https://getfloo.com/docs/guides/overview) for deploymen
 
 | Example | What it checks |
 |---|---|
+| [Resumable video handoff](upload-handoff) | Find a committed conversion even if its Postgres notification was missed. |
+| [Invoice worker shutdown](invoice-drain) | Compare a graceful stop and an abrupt exit during the same invoice. |
 | [Public form allowance](form-allowance) | Hold a model reservation across a lost response and settle it once. |
 | [Private PR checks](isolated-preview-config) | Check environment overrides, explicit routes and reviewer lists separately. |
 | [Portal recovery](portal-recovery) | Trace log exports and verify the first authorized file read after a restore. |
