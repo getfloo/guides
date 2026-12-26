@@ -13,11 +13,11 @@ def check(condition, message):
 
 
 @contextmanager
-def postgres(*, logical=False):
+def postgres(*, logical=False, image=IMAGE):
     settings = ["-c", "wal_level=logical"] if logical else []
     name = subprocess.check_output([
         "docker", "run", "--rm", "-d", "--network", "none",
-        "-e", "POSTGRES_HOST_AUTH_METHOD=trust", IMAGE, *settings
+        "-e", "POSTGRES_HOST_AUTH_METHOD=trust", image, *settings
     ], text=True).strip()
     try:
         for _ in range(60):
