@@ -121,3 +121,29 @@ The replay counts each label from GitHub start up to but excluding completion. I
 All offsets cost the same **0.099292 modeled credits** for ten jobs. Multiply four-vCPU seconds by 0.005 and two-vCPU seconds by 0.0025, then divide the sum by 60 at [these rates](https://getfloo.com/docs/guides/github-actions-runners#runner-rates). Count the failed PR jobs and omit two skipped coverage jobs. This excludes the plan fee, VM time outside GitHub's windows and other workloads.
 
 Subtract other attached vCPUs from the [org limit](https://getfloo.com/docs/guides/sandbox-limits) before comparing. The trace shows requested sizes in one workflow. It cannot establish CPU utilization, available hosts, the org's plan, queue order or billed time.
+
+## Should the newest push get coverage first?
+
+With 16 available vCPUs, giving the older push the first opening gets both pushes through all checks within six minutes. With 12, giving the newer push the first opening gets one through. This is a planning example. It assumes both coverage jobs are known when choosing their order.
+
+[Push A](https://github.com/getfloo/floo-cli/actions/runs/51740024260) arrived before [push B](https://github.com/getfloo/floo-cli/actions/runs/51740068409). Their [workflow](https://github.com/getfloo/floo-cli/blob/9a0b04bdb9c1e335ecb9d1b5dd3b85a35bc1cc57/.github/workflows/ci.yml#L99-L145) runs coverage on pushes. The summary depends on tests alone. Keep the test and summary windows of both pushes and both adjacent PRs fixed. Give the chosen coverage job its earliest uninterrupted opening at or after its recorded start, then place the other one the same way. A job can start the second another finishes.
+
+Run from the repository root with Python 3.10+.
+
+```bash
+python3 -B runner-jobs/ci-status/coverage_deadline.py --deadline 360
+python3 -B runner-jobs/ci-status/test_coverage_deadline.py
+```
+
+Measure each push from its test job's creation through its last job's completion. Both pushes passed in the observed sample, taking 281 and 274 seconds. The table assumes the same durations and results after moving coverage.
+
+| Available vCPUs | Place first | A seconds | B seconds | Successful within 360 s | Estimated credits per on-time success |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 12 | A | 371 | 430 | 0/2 | Undefined |
+| 12 | B | 455 | 346 | 1/2 | 0.072125 |
+| 16 | A | 281 | 346 | 2/2 | 0.0360625 |
+| 16 | B | 371 | 274 | 1/2 | 0.072125 |
+
+Keep all six push jobs in the numerator, even if a push misses the deadline. At the [runner rates](https://getfloo.com/docs/guides/github-actions-runners#runner-rates), 861 seconds at 0.005 credits per minute and nine at 0.0025 cost 0.072125 credits. With no deadline, that is 0.0360625 credits per successful push in every row. The PRs skipped coverage. Counting both the failed and passing PR costs 0.0271667 estimated credits per successful PR.
+
+Change `--deadline` to `420` and both orders meet the target twice at 16 vCPUs. If coverage gates a release, wait for its actual result. These estimates exclude plan fees and time outside GitHub's job windows. They assume fixed cache behavior and do not establish queue order or an invoice.
