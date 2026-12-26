@@ -1,0 +1,37 @@
+[app]
+name = "statement-desk"
+access_mode = "public"
+
+[network]
+static_egress = true
+
+[managed.default]
+type = "postgres"
+
+[services.web]
+type = "web"
+path = "./web"
+port = 8080
+[services.web.env]
+managed = []
+
+[services.api]
+type = "api"
+path = "./backend"
+port = 8080
+ingress = "internal"
+[services.api.env]
+managed = ["postgres"]
+
+[services.importer]
+type = "worker"
+path = "./backend"
+instances = 1
+command = "python -m queue_worker"
+[services.importer.env]
+managed = ["postgres"]
+
+[cron.statements]
+service = "importer"
+schedule = "0 2 * * *"
+command = "python -m schedule_import"
