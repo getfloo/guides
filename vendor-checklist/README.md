@@ -27,3 +27,15 @@ dispatch and reconcile an unknown response before retrying. No provider
 authentication, object download or email delivery is tested.
 
 [Build the vendor portal](https://getfloo.com/docs/guides/review-vendor-documents-and-remind-missing-files)
+
+## What if the first contact's delivery receipt is lost?
+
+Run from the repository root with Docker and Python 3.10+.
+
+```bash
+python3 -B vendor-checklist/receipt.py
+```
+
+Two local Postgres 19.0 sessions race for a missing certificate. The winner commits a dispatch ID and recipient before contacting the fake provider. The provider records acceptance and drops the response. Lee takes over from Ada. A retry cannot claim that notice for Lee. Only a receipt for the original ID and recipient closes it. A new rejection can queue a separate notice for Lee.
+
+This tests recovery after a committed claim. A crash before sending also leaves a pending claim. If the provider cannot confirm the original outcome, hold it for review. Check authorization again before any new submission. The example has one requirement per vendor and sends no mail.
