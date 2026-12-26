@@ -1,0 +1,15 @@
+floo-aarch64-apple-darwin
+floo-aarch64-apple-darwin.sha256
+floo-aarch64-apple-darwin.sig
+floo-aarch64-unknown-linux-musl
+floo-aarch64-unknown-linux-musl.sha256
+floo-aarch64-unknown-linux-musl.sig
+floo-x86_64-apple-darwin
+floo-x86_64-apple-darwin.sha256
+floo-x86_64-apple-darwin.sig
+floo-x86_64-pc-windows-msvc.exe
+floo-x86_64-pc-windows-msvc.exe.sha256
+floo-x86_64-pc-windows-msvc.exe.sig
+floo-x86_64-unknown-linux-musl
+floo-x86_64-unknown-linux-musl.sha256
+floo-x86_64-unknown-linux-musl.sig
