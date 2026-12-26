@@ -43,3 +43,36 @@ python3 -B runner-jobs/shards/timing.py release-*.json --release resolve floo-ma
 ```
 
 Keep one repository, workflow and runner size per comparison. Use separate sets of files for quiet periods and confirmed PR backlogs. Report the sample count, unstarted jobs, median, nearest-rank p95 and maximum creation-to-start delay. Investigate unstarted jobs separately. Queue delay alone cannot establish how many PR jobs were waiting. Confirm the backlog independently before comparing the two periods.
+
+## Should the matrix stop at the first failure?
+
+Use [GitHub’s `fail-fast` setting](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstrategyfail-fast) when the first failure tells you what to fix. Keep `fail-fast: false` when later reports can save a full test run on another revision.
+
+```bash
+python3 -B runner-jobs/shards/fail_fast.py --failures 10
+python3 -B runner-jobs/shards/fail_fast.py --failures 10 50
+python3 -B runner-jobs/shards/test_policy.py
+```
+
+The model starts all 20 shards together on every revision of one PR. Passing jobs take 60 seconds. A failed job stops when it reports its error. With cancellation on, other jobs finish or stop within five more seconds. A result at the cutoff counts. Fix every reported defect before pushing again. Independent defects hidden by cancellation recur on the next revision.
+
+| Failures | Stop at first failure | Finish all shards |
+| --- | --- | --- |
+| At 10 s | 2 revisions, 1,495 runner-seconds | 2 revisions, 2,350 runner-seconds |
+| At 10 s and 50 s | 3 revisions, 2,590 runner-seconds | 2 revisions, 2,340 runner-seconds |
+
+With both defects, the first cancellation uses 10 seconds plus 19 jobs at 15 seconds. The next revision uses 50 seconds plus 19 jobs at 55 seconds. Both strategies end with all 20 jobs passing in 1,200 runner-seconds. Confirm the final reports with [the verifier](check.py) before counting an actual PR.
+
+Each `--failures` value is the time to a distinct failing shard’s result. Set `--runtime` and `--lag` in whole seconds to test different assumptions. An empty `--failures` list models a clean PR. The price uses [Floo’s two-vCPU, 8 GiB label](https://getfloo.com/docs/guides/github-actions-runners#runner-rates) at 0.0035 credits per minute. The model excludes plan fees, the separate GitHub verifier, setup outside the supplied times, human time and queues. Actual job order and cancellation timing can differ. For a real comparison, include every settled charge on the path to the passing PR.
+
+## Did releases start by the deadline?
+
+Add `--deadline 30` to the [release report](#do-releases-wait-behind-prs) to measure confirmed starts within 30 seconds of job creation.
+
+```bash
+python3 -B runner-jobs/shards/timing.py release-*.json --release resolve floo-main-2vcpu-4gib-ubuntu-2404 main --deadline 30
+```
+
+Start with a list of expected release runs and export each first attempt once. Wait until each job has had 30 seconds to start. Confirm that `total` equals your expected count. A missing file or a release blocked before job creation needs separate investigation.
+
+The synthetic deadline test has 18 starts at 10 seconds and two cancellations without recorded starts. The p95 among starts is 10 seconds. Only 18 of 20 jobs have a confirmed on-time start. The report includes missing start times or runner IDs in `unstarted`. Inspect them separately from `late_starts` before assigning a cause.

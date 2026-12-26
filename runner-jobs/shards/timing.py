@@ -47,7 +47,9 @@ def batch(rows):
                 slowest_shard_wait_s=max(seconds(r["created_at"], r["started_at"]) for r in shards))
 
 
-def release_waits(groups, job, label, branch):
+def release_waits(groups, job, label, branch, deadline=None):
+    if deadline is not None and (type(deadline) is not int or deadline < 0):
+        raise ValueError("expected a nonnegative deadline in whole seconds")
     waits = []
     unstarted = 0
     seen = set()
@@ -65,21 +67,32 @@ def release_waits(groups, job, label, branch):
             unstarted += 1
             continue
         waits.append(seconds(row["created_at"], row["started_at"]))
-    if not waits:
+    if not waits and deadline is None:
         raise ValueError("no recorded starts")
     waits.sort()
-    return dict(starts=len(waits), unstarted=unstarted, median_s=median(waits),
-                p95_nearest_rank_s=waits[ceil(.95 * len(waits)) - 1], max_s=waits[-1])
+    result = dict(starts=len(waits), unstarted=unstarted, median_s=median(waits) if waits else None,
+                  p95_nearest_rank_s=waits[ceil(.95 * len(waits)) - 1] if waits else None,
+                  max_s=waits[-1] if waits else None)
+    if deadline is not None:
+        if not seen:
+            raise ValueError("expected at least one export")
+        on_time = sum(t <= deadline for t in waits)
+        result.update(deadline_s=deadline, total=len(seen), on_time=on_time,
+                      late_starts=len(waits) - on_time, confirmed_fraction=on_time / len(seen))
+    return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("exports", nargs="+", type=Path)
     parser.add_argument("--release", nargs=3, metavar=("JOB", "LABEL", "BRANCH"))
+    parser.add_argument("--deadline", type=int, help="release start deadline in seconds")
     args = parser.parse_args()
+    if args.deadline is not None and not args.release:
+        parser.error("--deadline requires --release")
     groups = [jobs(json.loads(file.read_text())) for file in args.exports]
     if args.release:
-        print(json.dumps(release_waits(groups, *args.release)))
+        print(json.dumps(release_waits(groups, *args.release, deadline=args.deadline)))
     elif len(groups) == 1:
         print(json.dumps(batch(groups[0])))
     else:
