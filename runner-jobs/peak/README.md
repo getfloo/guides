@@ -120,6 +120,6 @@ python3 -B runner-jobs/peak/overlap.py --pages "${job_dir:?}"/jobs-*.json --othe
 )
 ```
 
-The script checks page counts and job IDs. It includes timed failures and cancellations for the exact label, skips unexecuted jobs marked `skipped` and treats a finish at the next start as zero overlap. Add all relevant attempts. Set `--other-vcpus` to the fixed allowance you want to leave for other work. The model cannot see omitted runs or demand hidden by an existing queue.
+The script checks page counts and job IDs. It includes failures, cancellations and timeouts with valid start and end times for the exact label, skips unexecuted jobs marked `skipped` and treats a finish at the next start as zero overlap. Add all relevant attempts. Set `--other-vcpus` to the fixed allowance you want to leave for other work. The model cannot see omitted runs or demand hidden by an existing queue.
 
 After [connecting one repository](https://getfloo.com/docs/cli/runners#connect-a-github-account), change only the selected job’s `runs-on`. Compare the same revision, required steps and result. Restore `depot-ubuntu-24.04-4` to revert. Check each [matrix limit](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations) separately.

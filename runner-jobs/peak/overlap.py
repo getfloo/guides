@@ -43,7 +43,8 @@ def replay(jobs, other=0, keep=()):
         raise ValueError("unknown job to keep on Depot")
     events = Counter()
     for job in jobs:
-        if job["labels"] != [LABEL] or job["conclusion"] not in ("success", "failure", "cancelled"):
+        if (job["labels"] != [LABEL] or
+                job["conclusion"] not in ("success", "failure", "cancelled", "timed_out")):
             raise ValueError("check job label and result")
         start, end = stamp(job["started_at"]), stamp(job["completed_at"])
         if end <= start:

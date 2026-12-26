@@ -30,6 +30,15 @@ class TestOverlap(unittest.TestCase):
         self.jobs[2]["conclusion"] = "cancelled"
         self.assertEqual(replay(self.jobs, 2), (16, 101))
 
+    def test_completed_timeout_consumes_capacity(self):
+        first, *second = self.jobs
+        first["conclusion"] = "timed_out"
+        selected = select([{"total_count": 1, "jobs": [first]}])
+        self.assertEqual(replay(selected + second, 2), (16, 101))
+        first["completed_at"] = None
+        with self.assertRaises(ValueError):
+            replay(selected + second, 2)
+
     def test_refuse_invalid_inputs(self):
         for jobs, other, keep in ((self.jobs * 2, 0, []), (self.jobs, -1, []),
                                   (self.jobs, 17, []), (self.jobs, 0, [1]), ([], 0, [])):
