@@ -64,3 +64,36 @@ python3 -B runner-jobs/attempts/retry_delay.py "$jobs" --job replay --step 'Run 
 ```
 
 Select one identically named job and step that ran on every attempt. The report stops timing at the first pass. If every attempt failed, it reports the observed phases and a null time to pass. Cancelled or missing attempts and overlapping intervals before the first pass require separate investigation. This measures one check. It cannot attribute a delay to image initialization or measure the time until every required check passes.
+
+## Did the push and pull request use two runner slots?
+
+Yes, for 18 to 21 seconds in each of three public GitHub-hosted pairs. Check the actual checkout before removing a trigger. The PR jobs ran against merge commits. Keeping only the branch push would drop that check.
+
+Run from the repository root with Python 3.10+. No network, account or runner is needed.
+
+```bash
+python3 -B runner-jobs/attempts/paired.py
+python3 -B runner-jobs/attempts/test_paired.py
+```
+
+The [source records](pairs.json) cover the first successful push and PR attempts at the final heads of three consecutive changes to this repository’s runner examples on December 26, 2026 UTC. All six used the [same workflow](https://github.com/getfloo/guides/blob/7fa4a814467d9ae1d60ce933fecdc4e069e5194f/.github/workflows/examples.yml), job name `replay`, label `ubuntu-latest` and reported runner image `ubuntu-26.04 20261214.36.1`. Times are in seconds. Each link opens the corresponding job.
+
+| PR | Push wait + running | PR wait + running | Time both ran |
+| --- | ---: | ---: | ---: |
+| 75 | [5 + 23](https://github.com/getfloo/guides/actions/runs/51882234707/job/160404045946) | [7 + 22](https://github.com/getfloo/guides/actions/runs/51882240120/job/160404063243) | 18 |
+| 76 | [6 + 24](https://github.com/getfloo/guides/actions/runs/51884698489/job/160412028364) | [6 + 25](https://github.com/getfloo/guides/actions/runs/51884702848/job/160412043237) | 21 |
+| 79 | [7 + 21](https://github.com/getfloo/guides/actions/runs/51886091238/job/160416494400) | [6 + 180](https://github.com/getfloo/guides/actions/runs/51886094340/job/160416504265) | 20 |
+
+In each pair the reported head matched, the checked-out commits differed and their Git trees matched. GitHub’s [PR merge branch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#how-the-merge-branch-affects-your-workflow) can change when the base advances. A matching tree today cannot establish equivalent coverage on the next push. Check required workflows, event-specific inputs, permissions and test reports before removing work. Keep checks for branches without PRs and for the merge queue where required.
+
+## Did startup explain the slower job?
+
+On PR 79 the PR job took 186 seconds from creation to completion versus 28 on push. Its pre-start interval was one second shorter. The [frontend Docker check](../../frontend-env-var/check.sh) took 125 seconds versus 5. The Postgres check took 40 versus 7. The remaining difference includes setup and cleanup. The jobs overlapped, so neither is a controlled warm repeat of the other.
+
+Use [job timestamps](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run) for the wait and run intervals. Use the checkout step’s final Git SHA, the commit’s tree ID and the image version in the setup log. The sample stores durations for the four successful script steps. Logs can expire. These observations establish neither a cache miss nor a provider speed difference.
+
+## What did the pair cost?
+
+The public timings carry no charge evidence. The report leaves `reported_usd` null. For your own measurements, supply one normalized JSON array in the shape of `pairs.json`. Use one repository and workflow, one successful job per event, serial script steps with unique names and first attempts only. Keep private exports outside source control.
+
+Pass `--charges` with a separate JSON file mapping each numeric job ID as a string to its settled USD amount as a decimal string. Match [Floo charges](https://getfloo.com/docs/guides/github-actions-runners#job-receipt) by job ID. Missing or extra IDs stop the calculation. The sum covers only the selected jobs. Count retries, cancellations and subscription charges separately before estimating savings.
