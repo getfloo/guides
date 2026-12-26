@@ -38,4 +38,12 @@ machine. The parser handles the fixture's single-line LF events only.
 These timings exercise a Python proxy. Measure the public URL with the
 actual client before drawing conclusions about a hosted route.
 
+Two more checks interrupt the stream after `one`. In the first, the origin
+goes quiet. The proxy hits its 250 ms read timeout and ends the response
+without `done`. The client already has HTTP 200. In the second, the client
+closes the response. The proxy detects EOF on this bodyless HTTP/1.0
+exchange and closes its upstream connection. Both tests require the
+origin to observe the disconnect. An application that starts separate
+work must also cancel that work and verify it stopped.
+
 See [stream delivery](https://getfloo.com/docs/guides/networking#can-i-stream-a-model-response-one-event-at-a-time).
