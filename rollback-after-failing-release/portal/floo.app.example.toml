@@ -1,0 +1,12 @@
+[app]
+name = "portal-replay"
+[managed.default]
+type = "postgres"
+[services.web]
+type = "web"
+path = "."
+port = 3000
+[cron.report]
+command = "node node.mjs report"
+schedule = "0 3 * * *"
+service = "web"
