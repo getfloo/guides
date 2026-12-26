@@ -9,3 +9,14 @@ Check the five tests against the [request logging guide](https://getfloo.com/doc
 - Removing a forwarded row or adding a field must fail validation.
 
 This local proxy models one logging boundary. It cannot establish what a host or tracing service stores. The example handles one synchronous lookup error. Test uncaught exceptions, streaming handlers and delivery failures in your own stack.
+
+## Can I recover an interval after request history expires?
+
+Run `python3 -B request-log-boundaries/archive.py` from the repo root with Python 3.11+. The five tests use synthetic request pages and a temporary directory. No calls go to Floo or a storage account.
+
+- Replay a full interval after losing the receipt. Preserve identical rows, reuse the same snapshot for identical content and read back the file after clearing the source.
+- Insert a late error ahead of a cursor. A second complete pass can see it. Compare versions of the interval without adding their counts together.
+- Remove the cursor anchor. The partial pass publishes no file. Starting again cannot recover a row already lost.
+- Detect a missing denial against an independent expected count, even if two exports agree. Reject a changed file against the saved digest.
+
+This small example holds one interval in memory and assumes a single writer. The digest checks content against a trusted receipt. It cannot establish completeness, origin or tamper-proof retention. See [the request history contract](https://getfloo.com/docs/guides/logs).
