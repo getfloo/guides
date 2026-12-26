@@ -15,3 +15,20 @@ Run `python3 -B rollback-after-failing-release/shared.py` from the repo root wit
 API A reads an order. A migration adds a nullable bin and the attempt to require it fails. API B sets the bin to B7, which advances the row revision. A rejects its stale edit with HTTP 409. Stop B and retry the quantity edit through A with the current revision. Restart B and check that quantity 3 and bin B7 coexist at revision 3.
 
 The single test uses fixed synthetic operations and a disposable database. It does not move hosted traffic or test sign-in. See [the preview rehearsal](https://getfloo.com/docs/guides/verify-rollback-after-an-http-500).
+
+## What can a replica read before the migration finishes?
+
+Run `python3 -B rollback-after-failing-release/cutover.py` from the repo
+root with Python 3.11+ and Docker running. The shared helper starts a
+digest-pinned Postgres 17 container without a published port. Docker may
+download the image.
+
+Two tests cover the ordering boundary. Six concurrent startup reads
+work before the new column exists. Selecting that column too soon fails
+with PostgreSQL error 42703. A second test commits a column and its
+version together, fails a constraint on bad stock, then writes through
+the old schema. After correcting the fixture, retry twice. Expect two
+version rows and the old writer's quantity of six.
+
+The tests use local SQL clients and synthetic data. They don't start
+hosted replicas or switch traffic. See [migration recovery](https://getfloo.com/docs/guides/deploy-migration-failed).
