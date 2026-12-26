@@ -32,3 +32,5 @@ version rows and the old writer's quantity of six.
 
 The tests use local SQL clients and synthetic data. They don't start
 hosted replicas or switch traffic. See [migration recovery](https://getfloo.com/docs/guides/deploy-migration-failed).
+
+[Replay a portal rollback on Node and workerd](portal/) to check that a new order and its daily report survive a return to the old code.
