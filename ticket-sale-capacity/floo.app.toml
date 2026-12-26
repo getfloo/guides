@@ -1,0 +1,13 @@
+[app]
+name = "ticket-desk"
+
+[services.web]
+type = "web"
+path = "."
+port = 3000
+cpu = "1"
+memory = "512Mi"
+
+[environments.prod.resources]
+min_instances = 10
+max_instances = 10
