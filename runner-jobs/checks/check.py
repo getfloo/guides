@@ -1,5 +1,6 @@
 """Check one concrete Floo label set or one complete GitHub job attempt offline."""
 import argparse
+from datetime import datetime
 import json
 import re
 import sys
@@ -33,12 +34,21 @@ def positive(n):
     return type(n) is int and n > 0
 
 
-def attempt(pages, run, number, sha, required):
+def timestamp(value):
+    require(isinstance(value, str), "missing timestamp")
+    stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    require(stamp.tzinfo is not None, "timestamp lacks an offset")
+    return stamp
+
+
+def attempt(pages, run, number, sha, required, attempt_started_at=None):
     require(positive(run) and positive(number) and isinstance(sha, str)
             and re.fullmatch("[0-9a-f]{40}", sha), "check the run, attempt and full SHA")
     require(strings(required) and len(set(required)) == len(required),
             "list each required display name once")
     require(isinstance(pages, list) and pages, "expected a paginated jobs export")
+    require(number == 1 or attempt_started_at, "provide --attempt-started-at for a rerun")
+    boundary = timestamp(attempt_started_at) if attempt_started_at is not None else None
     ids, passed = set(), {}
     total = pages[0]["total_count"]
     for page in pages:
@@ -55,6 +65,11 @@ def attempt(pages, run, number, sha, required):
                 require(job["name"] not in passed, "ambiguous required job name")
                 require(job["status"] == "completed" and job["conclusion"] == "success",
                         "required job did not finish successfully")
+                start = timestamp(job.get("started_at"))
+                require(boundary is None or start >= boundary,
+                        f"{job['name']} started before this attempt")
+                require(timestamp(job.get("created_at")) <= start <= timestamp(job.get("completed_at")),
+                        f"check job timestamps for {job['name']}")
                 passed[job["name"]] = job["id"]
     require(len(ids) == total, "incomplete jobs export")
     require(set(passed) == set(required), "missing a required job in this attempt")
@@ -71,6 +86,7 @@ def main():
     jobs.add_argument("number", type=int)
     jobs.add_argument("sha")
     jobs.add_argument("required", nargs="+")
+    jobs.add_argument("--attempt-started-at", help="run_started_at from this attempt")
     args = parser.parse_args()
     try:
         data = json.load(sys.stdin)
@@ -78,7 +94,7 @@ def main():
             print("Label match:", label(data, args.requested))
         else:
             print("Required jobs passed in this attempt:",
-                  *attempt(data, args.run, args.number, args.sha, args.required))
+                  *attempt(data, args.run, args.number, args.sha, args.required, args.attempt_started_at))
     except (json.JSONDecodeError, KeyError, TypeError, UnicodeError, RecursionError):
         sys.exit("Hold: malformed export")
     except ValueError as exc:

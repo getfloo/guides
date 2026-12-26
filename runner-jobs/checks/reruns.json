@@ -1,0 +1,344 @@
+[
+  [
+    {
+      "conclusion": "cancelled",
+      "created_at": "2026-12-11T22:08:10Z",
+      "event": "pull_request",
+      "head_sha": "0bf30c6488c72e117eaa3adcf199fca48551b35a",
+      "id": 48886038397,
+      "run_attempt": 1,
+      "run_started_at": "2026-12-11T22:08:10Z",
+      "updated_at": "2026-12-12T01:48:09Z"
+    },
+    {
+      "jobs": [
+        {
+          "completed_at": "2026-12-11T22:23:48Z",
+          "conclusion": "success",
+          "created_at": "2026-12-11T22:08:10Z",
+          "head_sha": "0bf30c6488c72e117eaa3adcf199fca48551b35a",
+          "id": 150339980527,
+          "labels": [
+            "floo-4vcpu-8gib-ubuntu-2404"
+          ],
+          "name": "test",
+          "run_attempt": 1,
+          "run_id": 48886038397,
+          "started_at": "2026-12-11T22:21:22Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-11T22:08:10Z",
+          "conclusion": "skipped",
+          "created_at": "2026-12-11T22:08:11Z",
+          "head_sha": "0bf30c6488c72e117eaa3adcf199fca48551b35a",
+          "id": 150339982257,
+          "labels": [
+            "floo-4vcpu-8gib-ubuntu-2404"
+          ],
+          "name": "coverage",
+          "run_attempt": 1,
+          "run_id": 48886038397,
+          "started_at": "2026-12-11T22:08:11Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-12T01:48:08Z",
+          "conclusion": "cancelled",
+          "created_at": "2026-12-11T22:23:48Z",
+          "head_sha": "0bf30c6488c72e117eaa3adcf199fca48551b35a",
+          "id": 150348776042,
+          "labels": [
+            "floo-2vcpu-4gib-ubuntu-2404"
+          ],
+          "name": "pr-check",
+          "run_attempt": 1,
+          "run_id": 48886038397,
+          "started_at": "2026-12-11T22:23:48Z",
+          "status": "completed"
+        }
+      ],
+      "total_count": 3
+    }
+  ],
+  [
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-12T01:48:43Z",
+      "event": "pull_request",
+      "head_sha": "0bf30c6488c72e117eaa3adcf199fca48551b35a",
+      "id": 48886038397,
+      "run_attempt": 2,
+      "run_started_at": "2026-12-12T01:48:42Z",
+      "updated_at": "2026-12-12T01:48:58Z"
+    },
+    {
+      "jobs": [
+        {
+          "completed_at": "2026-12-12T01:48:58Z",
+          "conclusion": "success",
+          "created_at": "2026-12-12T01:48:44Z",
+          "head_sha": "0bf30c6488c72e117eaa3adcf199fca48551b35a",
+          "id": 150440436249,
+          "labels": [
+            "floo-2vcpu-4gib-ubuntu-2404"
+          ],
+          "name": "pr-check",
+          "run_attempt": 2,
+          "run_id": 48886038397,
+          "started_at": "2026-12-12T01:48:55Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-11T22:08:10Z",
+          "conclusion": "skipped",
+          "created_at": "2026-12-12T01:48:44Z",
+          "head_sha": "0bf30c6488c72e117eaa3adcf199fca48551b35a",
+          "id": 150440437764,
+          "labels": [
+            "floo-4vcpu-8gib-ubuntu-2404"
+          ],
+          "name": "coverage",
+          "run_attempt": 2,
+          "run_id": 48886038397,
+          "started_at": "2026-12-12T01:48:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-11T22:23:48Z",
+          "conclusion": "success",
+          "created_at": "2026-12-12T01:48:50Z",
+          "head_sha": "0bf30c6488c72e117eaa3adcf199fca48551b35a",
+          "id": 150440471996,
+          "labels": [
+            "floo-4vcpu-8gib-ubuntu-2404"
+          ],
+          "name": "test",
+          "run_attempt": 2,
+          "run_id": 48886038397,
+          "started_at": "2026-12-11T22:21:22Z",
+          "status": "completed"
+        }
+      ],
+      "total_count": 3
+    }
+  ],
+  [
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-12T06:43:43Z",
+      "event": "pull_request",
+      "head_sha": "4b252c78abc56576bc4f9c4afdc28d50764b8bfb",
+      "id": 48943108762,
+      "run_attempt": 1,
+      "run_started_at": "2026-12-12T06:43:43Z",
+      "updated_at": "2026-12-12T07:04:12Z"
+    },
+    {
+      "jobs": [
+        {
+          "completed_at": "2026-12-12T06:58:00Z",
+          "conclusion": "failure",
+          "created_at": "2026-12-12T06:43:44Z",
+          "head_sha": "4b252c78abc56576bc4f9c4afdc28d50764b8bfb",
+          "id": 150532538945,
+          "labels": [
+            "floo-4vcpu-8gib-ubuntu-2404"
+          ],
+          "name": "test",
+          "run_attempt": 1,
+          "run_id": 48943108762,
+          "started_at": "2026-12-12T06:46:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-12T06:43:44Z",
+          "conclusion": "skipped",
+          "created_at": "2026-12-12T06:43:44Z",
+          "head_sha": "4b252c78abc56576bc4f9c4afdc28d50764b8bfb",
+          "id": 150532540434,
+          "labels": [
+            "floo-4vcpu-8gib-ubuntu-2404"
+          ],
+          "name": "coverage",
+          "run_attempt": 1,
+          "run_id": 48943108762,
+          "started_at": "2026-12-12T06:43:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-12T07:04:12Z",
+          "conclusion": "failure",
+          "created_at": "2026-12-12T06:58:00Z",
+          "head_sha": "4b252c78abc56576bc4f9c4afdc28d50764b8bfb",
+          "id": 150536618106,
+          "labels": [
+            "floo-2vcpu-4gib-ubuntu-2404"
+          ],
+          "name": "pr-check",
+          "run_attempt": 1,
+          "run_id": 48943108762,
+          "started_at": "2026-12-12T07:04:08Z",
+          "status": "completed"
+        }
+      ],
+      "total_count": 3
+    }
+  ],
+  [
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-12T07:04:20Z",
+      "event": "pull_request",
+      "head_sha": "4b252c78abc56576bc4f9c4afdc28d50764b8bfb",
+      "id": 48943108762,
+      "run_attempt": 2,
+      "run_started_at": "2026-12-12T07:04:18Z",
+      "updated_at": "2026-12-12T07:11:31Z"
+    },
+    {
+      "jobs": [
+        {
+          "completed_at": "2026-12-12T07:06:45Z",
+          "conclusion": "success",
+          "created_at": "2026-12-12T07:04:20Z",
+          "head_sha": "4b252c78abc56576bc4f9c4afdc28d50764b8bfb",
+          "id": 150538462587,
+          "labels": [
+            "floo-4vcpu-8gib-ubuntu-2404"
+          ],
+          "name": "test",
+          "run_attempt": 2,
+          "run_id": 48943108762,
+          "started_at": "2026-12-12T07:04:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-12T06:43:44Z",
+          "conclusion": "skipped",
+          "created_at": "2026-12-12T07:04:20Z",
+          "head_sha": "4b252c78abc56576bc4f9c4afdc28d50764b8bfb",
+          "id": 150538464029,
+          "labels": [
+            "floo-4vcpu-8gib-ubuntu-2404"
+          ],
+          "name": "coverage",
+          "run_attempt": 2,
+          "run_id": 48943108762,
+          "started_at": "2026-12-12T07:04:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-12T07:11:30Z",
+          "conclusion": "success",
+          "created_at": "2026-12-12T07:06:45Z",
+          "head_sha": "4b252c78abc56576bc4f9c4afdc28d50764b8bfb",
+          "id": 150539162606,
+          "labels": [
+            "floo-2vcpu-4gib-ubuntu-2404"
+          ],
+          "name": "pr-check",
+          "run_attempt": 2,
+          "run_id": 48943108762,
+          "started_at": "2026-12-12T07:11:27Z",
+          "status": "completed"
+        }
+      ],
+      "total_count": 3
+    }
+  ],
+  [
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-03T07:28:20Z",
+      "event": "workflow_dispatch",
+      "head_sha": "f2ab0b1f48c18ec7f9f849565ec3adeef01400c2",
+      "id": 47058188466,
+      "run_attempt": 1,
+      "run_started_at": "2026-12-03T07:28:20Z",
+      "updated_at": "2026-12-03T07:28:50Z"
+    },
+    {
+      "jobs": [
+        {
+          "completed_at": "2026-12-03T07:28:39Z",
+          "conclusion": "success",
+          "created_at": "2026-12-03T07:28:22Z",
+          "head_sha": "f2ab0b1f48c18ec7f9f849565ec3adeef01400c2",
+          "id": 144086774023,
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "name": "build",
+          "run_attempt": 1,
+          "run_id": 47058188466,
+          "started_at": "2026-12-03T07:28:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-03T07:28:49Z",
+          "conclusion": "failure",
+          "created_at": "2026-12-03T07:28:39Z",
+          "head_sha": "f2ab0b1f48c18ec7f9f849565ec3adeef01400c2",
+          "id": 144086899731,
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "name": "publish",
+          "run_attempt": 1,
+          "run_id": 47058188466,
+          "started_at": "2026-12-03T07:28:42Z",
+          "status": "completed"
+        }
+      ],
+      "total_count": 2
+    }
+  ],
+  [
+    {
+      "conclusion": "success",
+      "created_at": "2026-12-03T07:31:58Z",
+      "event": "workflow_dispatch",
+      "head_sha": "f2ab0b1f48c18ec7f9f849565ec3adeef01400c2",
+      "id": 47058188466,
+      "run_attempt": 2,
+      "run_started_at": "2026-12-03T07:31:56Z",
+      "updated_at": "2026-12-03T07:32:10Z"
+    },
+    {
+      "jobs": [
+        {
+          "completed_at": "2026-12-03T07:32:09Z",
+          "conclusion": "success",
+          "created_at": "2026-12-03T07:31:58Z",
+          "head_sha": "f2ab0b1f48c18ec7f9f849565ec3adeef01400c2",
+          "id": 144088425584,
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "name": "publish",
+          "run_attempt": 2,
+          "run_id": 47058188466,
+          "started_at": "2026-12-03T07:32:01Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-03T07:28:39Z",
+          "conclusion": "success",
+          "created_at": "2026-12-03T07:31:59Z",
+          "head_sha": "f2ab0b1f48c18ec7f9f849565ec3adeef01400c2",
+          "id": 144088427356,
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "name": "build",
+          "run_attempt": 2,
+          "run_id": 47058188466,
+          "started_at": "2026-12-03T07:28:24Z",
+          "status": "completed"
+        }
+      ],
+      "total_count": 2
+    }
+  ]
+]

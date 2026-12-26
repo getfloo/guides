@@ -17,6 +17,7 @@ def fixture(ref="refs/heads/main", private=True, baseline=BASE):
     else:
         jobs = [dict(template, id=i, name=f"compare ({value})", labels=[value],
                      conclusion="success", runner_id=i+10,
+                     created_at="2026-12-01T00:00:45Z",
                      started_at="2026-12-01T00:01:00Z", completed_at="2026-12-01T00:02:00Z")
                 for i, value in enumerate([baseline, FLOO], 1)]
     return [{"jobs": jobs, "total_count": len(jobs)}]
@@ -60,6 +61,14 @@ class Dispatch(unittest.TestCase):
             pages[0]["jobs"][1].update(change)
             with self.subTest(change=change), self.assertRaises(ValueError):
                 check(pages)
+
+    def test_carried_baseline(self):
+        jobs = self.pages[0]["jobs"]
+        for job in jobs:
+            job.update(run_attempt=2, created_at="2026-12-01T00:03:00Z")
+        jobs[1].update(started_at="2026-12-01T00:03:10Z", completed_at="2026-12-01T00:04:00Z")
+        with self.assertRaisesRegex(ValueError, "before this attempt"):
+            compare(self.pages, 21, 2, SHA, BASE, "2026-12-01T00:02:59Z")
 
     def test_partial_rerun(self):
         self.pages[0]["jobs"].pop()
