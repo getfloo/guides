@@ -1,0 +1,14 @@
+[app]
+name = "review-sample"
+access_mode = "public"
+
+[environments.dev]
+access_mode = "accounts"
+
+[environments.preview]
+access_mode = "accounts"
+
+[services.web]
+type = "web"
+path = "."
+port = 8080

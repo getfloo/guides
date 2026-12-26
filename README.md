@@ -17,6 +17,8 @@ Browse the [Floo guides](https://getfloo.com/docs/guides/overview) for deploymen
 
 | Example | What it checks |
 |---|---|
+| [Public form allowance](form-allowance) | Hold a model reservation across a lost response and settle it once. |
+| [Private PR checks](isolated-preview-config) | Check environment overrides, explicit routes and reviewer lists separately. |
 | [Portal recovery](portal-recovery) | Trace log exports and verify the first authorized file read after a restore. |
 | [Regional CSV edits](regional-csv) | Roll back a whole file on a stale office revision and recognize a retry. |
 | [Customer hostname handoff](customer-hostname) | Reject a previous customer’s proof even when a retained certificate is active. |
