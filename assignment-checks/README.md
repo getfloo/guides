@@ -94,3 +94,39 @@ events and Read Committed isolation. Validate the amount and order before
 calling it. Keep ticket delivery separate and deduplicate it by payment ID.
 The example records no real charge, refund or delivery.
 See [seat holds](https://getfloo.com/docs/guides/test-concurrent-reservations-in-postgres#late-payment).
+
+## Can one customer take every export worker?
+
+From a new directory with Python 3.10+ and Docker, run the local replay.
+
+```bash
+git clone https://github.com/getfloo/guides.git export-replay &&
+cd export-replay &&
+python3 -B assignment-checks/exports.py
+```
+
+```text
+job locks: A1 A2, customer leases: A1 B1, third claim empty
+A1 reclaimed, one result after rollback and retry, A2 next
+```
+
+[exports.py](exports.py) holds one transaction open while a second
+session claims work. Both customers have a job numbered 1. With job
+locks alone, A takes both workers. [exports.sql](exports.sql) locks a
+customer first and saves a ten-tick lease before work starts. A sequence
+gives each claim a different number. Swapping live numbers fails, even
+for the same job number. An expired worker loses the right to publish.
+After a simulated rollback the replacement saves one result. Retrying
+cannot overwrite it.
+
+Use short READ COMMITTED transactions and route every claim and publication
+through the same functions. The synthetic ticks stand in for a trusted
+clock checked under the lock. The workers are trusted. The lease number
+is no substitute for checking who can request or download an export.
+A stalled worker can still consume CPU after expiry. Choose a retry limit
+and move repeated failures aside before they block that customer's next
+job. This test covers database writes only.
+
+**Agent prompt** · Run the export replay locally. Add a third customer
+with job 1. Prove three live leases can coexist and a fourth claim is
+empty. Keep the wrong-customer and rollback checks.
