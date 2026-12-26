@@ -48,6 +48,9 @@ captures, fees and refunds, then flag differences against separate deposit rows.
 [Recover a checkpoint after a timeout](checkpoint-before-timeout) ·
 [Replay a dead-letter file](dead-letter-replay).
 
+[Check a hosted finance app’s ingress](split-finance-service-networks) ·
+[Retire links to corrected reports](customer-report-sharing).
+
 [Restrict an admin action and a finance report](admin-route-and-api) ·
 [Reconcile a supplier reminder after a lost response](vendor-checklist).
 
