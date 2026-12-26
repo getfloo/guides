@@ -40,3 +40,27 @@ The December 16 publish job took 24 seconds after an 88-minute gap. Check enviro
 The [pinned workflow](https://github.com/getfloo/floo-cli/blob/e2416d86b427f6eeb7d03030453340642975f8b3/.github/workflows/release.yml#L117-L201) gives builds read access to repository contents. Only the tag-gated release job references the `release` environment and requests write access for contents, identity tokens and attestations. Check the environment's allowed tags and reviewers separately in the repository settings.
 
 Use [artifacts](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts) from the selected run for publication. A dependency cache hit cannot identify the binary that passed a test. The script checks the [December 25 asset names](https://github.com/getfloo/floo-cli/releases/tag/v2026.12.25) in [assets.txt](assets.txt) for five binaries, five checksum files and five signatures. Before installing a binary, verify its bytes and provenance against the expected repository, workflow and revision. The offline check reads filenames only.
+
+## Which build would get the release out sooner?
+
+The Windows cross-build on Linux finished last in all six runs. On December 25 the first build started at 04:47:59 UTC. The last one finished 281 seconds later. The publish job started after another six seconds. GitHub [published the release](https://api.github.com/repos/getfloo/floo-cli/releases/tags/v2026.12.25) 22 seconds into that job, two seconds before the job finished.
+
+| December 25 measure | Seconds |
+| --- | ---: |
+| Sum of four Floo job durations, including publication | 583 |
+| First build start to publication, including parallel macOS builds | 309 |
+| First build start to publish job finish | 311 |
+
+Run two timing scenarios offline from the repository root.
+
+```bash
+python3 -B runner-jobs/cli-release/timing.py --target x86_64-pc-windows-msvc --seconds 120
+python3 -B runner-jobs/cli-release/timing.py --target x86_64-unknown-linux-musl --seconds 60
+python3 -B runner-jobs/cli-release/test_timing.py
+```
+
+The model holds build start times, other durations, the gap after the last build and time from publish job start to publication fixed. It clips the cut at the job's duration. On December 25 a two-minute cut to the Windows cross-build moves publication up 96 seconds. The ARM64 Linux build then finishes last. Cutting the Linux x64 build by a minute saves one runner-minute and zero elapsed seconds.
+
+If an approval stays at a fixed clock time, a faster build can leave the publication time unchanged. Inspect the approval history before assuming the gap will stay fixed.
+
+[publications.csv](publications.csv) records GitHub's `tag_name` and `published_at` from the [release by tag endpoint](https://docs.github.com/en/rest/releases/releases#get-a-release-by-tag-name). The check matches each tag to the fixed run and requires its publication timestamp to fall inside the publish job. It measures when GitHub marked the release published. Download availability and asset integrity need separate checks.
