@@ -62,6 +62,8 @@ Remove the probe workflow when done. Restore any changed label on a new commit. 
 
 For a Node job, [compare npm restore rates and cost per passing job](node-cache) on two runners.
 
+[Check whether a fresh checkout preserves the version string](checkout) before moving a packaging job.
+
 [Separate first-job wait and test time](attempts) and keep the failed attempt when a run passes on retry.
 
 [Check a cancelled run](stop) for queued jobs, late costs and leftover Docker volumes.
