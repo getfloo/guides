@@ -1,0 +1,15 @@
+{
+  "id": 102,
+  "run_id": 64,
+  "run_attempt": 2,
+  "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "html_url": "https://github.com/example/api/actions/runs/64/job/102",
+  "name": "Inventory",
+  "runner_id": 15,
+  "labels": ["floo-main-2vcpu-4gib-ubuntu-2404"],
+  "status": "completed",
+  "conclusion": "success",
+  "steps": [
+    {"name": "Test import", "status": "completed", "conclusion": "success"}
+  ]
+}
