@@ -97,3 +97,29 @@ Use [job timestamps](https://docs.github.com/en/rest/actions/workflow-jobs#list-
 The public timings carry no charge evidence. The report leaves `reported_usd` null. For your own measurements, supply one normalized JSON array in the shape of `pairs.json`. Use one repository and workflow, one successful job per event, serial script steps with unique names and first attempts only. Keep private exports outside source control.
 
 Pass `--charges` with a separate JSON file mapping each numeric job ID as a string to its settled USD amount as a decimal string. Match [Floo charges](https://getfloo.com/docs/guides/github-actions-runners#job-receipt) by job ID. Missing or extra IDs stop the calculation. The sum covers only the selected jobs. Count retries, cancellations and subscription charges separately before estimating savings.
+
+## Will my merge queue run the tests I moved?
+
+Check the test step on the [merge group SHA](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#merge_group) before comparing runner prices. A successful job can have a skipped test step. Try one trusted Linux job that runs for both `pull_request` and `merge_group`.
+
+Replay [Homebrew PR 25167](https://github.com/Homebrew/brew/pull/25167) from this repository with Python 3.10+. The commands work offline.
+
+```bash
+python3 -B runner-jobs/attempts/merge_queue.py
+python3 -B runner-jobs/attempts/test_merge_queue.py
+```
+
+The [sample](merge_queue.json) contains four selected jobs from each of [PR attempt 1](https://github.com/Homebrew/brew/actions/runs/51835411076/attempts/1), [PR attempt 2](https://github.com/Homebrew/brew/actions/runs/51835411076/attempts/2) and the [merge queue](https://github.com/Homebrew/brew/actions/runs/51841336603/attempts/1). Three successful PR windows appear again under new IDs on retry. Their names, labels, start and finish times and results match. Count them once. Count the failed online job and its fresh retry separately.
+
+The [PR checkout](https://github.com/Homebrew/brew/commit/4c5a9873982605243a0163f7ac8d137de143ae48) and [queue checkout](https://github.com/Homebrew/brew/commit/7b69e9a0f4a13f3dbf03e3174e532f2415bc285a) had the same Git tree and parents. The [workflow condition](https://github.com/Homebrew/brew/blob/7b69e9a0f4a13f3dbf03e3174e532f2415bc285a/.github/workflows/tests.yml#L402-L413) runs `Run brew tests` on pull requests and skips it for online entries in the queue. The [Linux entry](https://github.com/Homebrew/brew/actions/runs/51841336603/job/160272587693) and the [online entry](https://github.com/Homebrew/brew/actions/runs/51841336603/job/160272587867) both show successful jobs.
+
+| Selected pair | PR job-seconds including retries | Queue job-seconds | Queue test steps passed | Modeled credits per passing queue job |
+| --- | ---: | ---: | ---: | ---: |
+| Linux | 972 | 861 | 2 of 2 | 0.106925 |
+| Online | 1,250 | 134 | 0 of 2 | Undefined |
+
+For each pair, add all its observed job windows across both events. Divide by the number of queue jobs where both the job and test step passed. Linux uses `(972 + 861) / 60 × 0.007 / 2` at the [four-vCPU, 16 GiB rate](https://getfloo.com/docs/guides/github-actions-runners#runner-rates). The online pair consumed time without contributing a queue test pass. That matches its event policy.
+
+The [standard public jobs were free](https://docs.github.com/en/billing/concepts/product-billing/github-actions). The model holds durations fixed and excludes other jobs, plan fees and time outside GitHub job timestamps. The sample covers one PR and its final group. It cannot establish Floo performance or a general policy for groups containing multiple PRs.
+
+For a private comparison, [connect one repository](https://getfloo.com/docs/guides/github-actions-runners#first-linux-job) and change one eligible job’s label to `floo-4vcpu-ubuntu-2404` on a trusted trial branch. Preserve triggers, conditions, check names and permissions. Check both events on the expected commits, including the latest queue SHA after a regroup. Compare the test reports and [actual charges](https://getfloo.com/docs/guides/github-actions-runners#job-receipt). Restore the old label if the expected step is missing or skipped.

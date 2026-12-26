@@ -1,0 +1,171 @@
+{
+  "pr": {
+    "number": 25167,
+    "state": "closed",
+    "merged": true,
+    "merge_commit_sha": "7b69e9a0f4a13f3dbf03e3174e532f2415bc285a",
+    "head_sha": "6d4c144654868c4e6886accc75cd648834d2f485",
+    "base_sha": "4af9dabb790b2d4b62565df6d5a2fbec69ee6d92",
+    "commits": 1,
+    "merged_at": "2026-12-25T20:20:27Z"
+  },
+  "pr_checkout": {
+    "parents": [
+      "4af9dabb790b2d4b62565df6d5a2fbec69ee6d92",
+      "6d4c144654868c4e6886accc75cd648834d2f485"
+    ],
+    "sha": "4c5a9873982605243a0163f7ac8d137de143ae48",
+    "tree": "7781ca9c441458c2bcf4bd9d94f268da6d5bb2b1"
+  },
+  "queue_checkout": {
+    "parents": [
+      "4af9dabb790b2d4b62565df6d5a2fbec69ee6d92",
+      "6d4c144654868c4e6886accc75cd648834d2f485"
+    ],
+    "sha": "7b69e9a0f4a13f3dbf03e3174e532f2415bc285a",
+    "tree": "7781ca9c441458c2bcf4bd9d94f268da6d5bb2b1"
+  },
+  "attempts": [
+    {
+      "id": 51835411076,
+      "head_sha": "6d4c144654868c4e6886accc75cd648834d2f485",
+      "run_attempt": 1,
+      "conclusion": "failure",
+      "event": "pull_request",
+      "path": ".github/workflows/tests.yml",
+      "run_started_at": "2026-12-25T19:19:10Z",
+      "jobs": [
+        {
+          "id": 160253633472,
+          "name": "tests (Linux, 1/2)",
+          "started_at": "2026-12-25T19:19:15Z",
+          "completed_at": "2026-12-25T19:26:28Z",
+          "conclusion": "success",
+          "label": "ubuntu-24.04",
+          "Run brew tests": "success"
+        },
+        {
+          "id": 160253633533,
+          "name": "tests (Linux, 2/2)",
+          "started_at": "2026-12-25T19:19:15Z",
+          "completed_at": "2026-12-25T19:28:14Z",
+          "conclusion": "success",
+          "label": "ubuntu-24.04",
+          "Run brew tests": "success"
+        },
+        {
+          "id": 160253633418,
+          "name": "tests (online, 1/2)",
+          "started_at": "2026-12-25T19:19:20Z",
+          "completed_at": "2026-12-25T19:26:09Z",
+          "conclusion": "failure",
+          "label": "ubuntu-latest",
+          "Run brew tests": "failure"
+        },
+        {
+          "id": 160253633409,
+          "name": "tests (online, 2/2)",
+          "started_at": "2026-12-25T19:19:27Z",
+          "completed_at": "2026-12-25T19:27:39Z",
+          "conclusion": "success",
+          "label": "ubuntu-latest",
+          "Run brew tests": "success"
+        }
+      ]
+    },
+    {
+      "id": 51835411076,
+      "head_sha": "6d4c144654868c4e6886accc75cd648834d2f485",
+      "run_attempt": 2,
+      "conclusion": "success",
+      "event": "pull_request",
+      "path": ".github/workflows/tests.yml",
+      "run_started_at": "2026-12-25T20:03:03Z",
+      "jobs": [
+        {
+          "id": 160270142968,
+          "name": "tests (Linux, 1/2)",
+          "started_at": "2026-12-25T19:19:15Z",
+          "completed_at": "2026-12-25T19:26:28Z",
+          "conclusion": "success",
+          "label": "ubuntu-24.04",
+          "Run brew tests": "success"
+        },
+        {
+          "id": 160270197414,
+          "name": "tests (Linux, 2/2)",
+          "started_at": "2026-12-25T19:19:15Z",
+          "completed_at": "2026-12-25T19:28:14Z",
+          "conclusion": "success",
+          "label": "ubuntu-24.04",
+          "Run brew tests": "success"
+        },
+        {
+          "id": 160270141564,
+          "name": "tests (online, 1/2)",
+          "started_at": "2026-12-25T20:03:20Z",
+          "completed_at": "2026-12-25T20:09:09Z",
+          "conclusion": "success",
+          "label": "ubuntu-latest",
+          "Run brew tests": "success"
+        },
+        {
+          "id": 160270141967,
+          "name": "tests (online, 2/2)",
+          "started_at": "2026-12-25T19:19:27Z",
+          "completed_at": "2026-12-25T19:27:39Z",
+          "conclusion": "success",
+          "label": "ubuntu-latest",
+          "Run brew tests": "success"
+        }
+      ]
+    },
+    {
+      "id": 51841336603,
+      "head_sha": "7b69e9a0f4a13f3dbf03e3174e532f2415bc285a",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "event": "merge_group",
+      "path": ".github/workflows/tests.yml",
+      "run_started_at": "2026-12-25T20:09:29Z",
+      "jobs": [
+        {
+          "id": 160272587693,
+          "name": "tests (Linux, 1/2)",
+          "started_at": "2026-12-25T20:09:34Z",
+          "completed_at": "2026-12-25T20:15:38Z",
+          "conclusion": "success",
+          "label": "ubuntu-24.04",
+          "Run brew tests": "success"
+        },
+        {
+          "id": 160272587732,
+          "name": "tests (Linux, 2/2)",
+          "started_at": "2026-12-25T20:09:34Z",
+          "completed_at": "2026-12-25T20:17:51Z",
+          "conclusion": "success",
+          "label": "ubuntu-24.04",
+          "Run brew tests": "success"
+        },
+        {
+          "id": 160272587867,
+          "name": "tests (online, 1/2)",
+          "started_at": "2026-12-25T20:09:49Z",
+          "completed_at": "2026-12-25T20:10:50Z",
+          "conclusion": "success",
+          "label": "ubuntu-latest",
+          "Run brew tests": "skipped"
+        },
+        {
+          "id": 160272587825,
+          "name": "tests (online, 2/2)",
+          "started_at": "2026-12-25T20:09:54Z",
+          "completed_at": "2026-12-25T20:11:07Z",
+          "conclusion": "success",
+          "label": "ubuntu-latest",
+          "Run brew tests": "skipped"
+        }
+      ]
+    }
+  ]
+}
