@@ -2,6 +2,8 @@
 
 Use one Floo label per job. The two labels in [trial.yml](trial.yml) request the same 2 vCPU and 4 GiB size. Use `floo-2vcpu-4gib-ubuntu-2404` for checks and `floo-main-2vcpu-4gib-ubuntu-2404` for releases. A default-branch job on the second label gets queue preference. Both draw on the org's capacity. Any eligible workflow can request the second label. Keep release approval and secrets behind a [protected environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
 
+[Compare passing checks and successful workflows](ci-status/) in 16 public runs, including a coverage failure after the summary passed.
+
 [Inspect a cross-platform CLI release](cli-release/) with per-job estimates and a separate signing job.
 
 [Check labels before dispatch and verify all required jobs passed in one attempt](checks).
