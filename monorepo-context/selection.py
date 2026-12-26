@@ -36,7 +36,7 @@ def setup(root):
     root.mkdir()
     git(root, "init", "-q")
     write(root, "packages/tax/index.js", "module.exports = 7;")
-    config = []
+    config = ["[app]", 'name = "tax-workspace"', 'access_mode = "accounts"']
     for name in SERVICES:
         path = "apps/" + name
         config.extend([f"[services.{name}]", 'type = "worker"', f'path = "{path}"'])
