@@ -4,6 +4,8 @@ Use one Floo label per job. The two labels in [trial.yml](trial.yml) request the
 
 [Compare passing checks and successful workflows](ci-status/) in 16 public runs, including a coverage failure after the summary passed.
 
+[Keep Windows and macOS tests on GitHub](platforms/) and trial one Ubuntu job without skipping setup.
+
 [Inspect a cross-platform CLI release](cli-release/) with per-job estimates and a separate signing job.
 
 [Check labels before dispatch and verify all required jobs passed in one attempt](checks).
