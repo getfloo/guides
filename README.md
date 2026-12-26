@@ -34,6 +34,7 @@ The [preview migration](https://github.com/getfloo/postgres-preview-example) and
 captures, fees and refunds, then flag differences against separate deposit rows.
 
 [Stage and retry a Postgres CSV import](csv-postgres-staging) ·
+[Check evidence of builder removal](sign-in-audit-events) ·
 [Keep a business-day schedule across DST](business-day-schedule) ·
 [Reserve the last item under concurrent checkouts](last-item-reservation).
 
