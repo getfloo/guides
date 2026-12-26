@@ -71,3 +71,29 @@ At 700 extra job seconds the smaller size costs less. At 701 it costs more. Incl
 The [sample](coverage.csv) includes every [push to the CLI CI workflow from December 23 through 25, 2026 UTC](https://api.github.com/repos/getfloo/floo-cli/actions/workflows/ci.yml/runs?event=push&created=2026-12-23..2026-12-25&per_page=100). Each run had one coverage job and one attempt. `workflow` is the first ten hex characters of the SHA-256 digest of the CI file at the reported head. Use the run ID in the [jobs API](https://api.github.com/repos/getfloo/floo-cli/actions/runs/51401550077/jobs?filter=all&per_page=100) to inspect steps. A blank coverage duration means the step was skipped.
 
 The December 25 rows also appear in the summary analysis above. Count each job once. The two workflow groups ran different revisions. These observations cannot establish why an installation failed or how a smaller runner performs. The estimate excludes plan fees and any metered time outside the job window.
+
+## Which cancelled jobs count toward cost per pass?
+
+Keep the work that ran. In the [December 25 cancellation](https://github.com/getfloo/floo-cli/actions/runs/51732204870), the test had an assigned runner, 19 timed steps and a 136-second job window. The failed summary added three seconds on a smaller runner.
+
+```bash
+python3 -B runner-jobs/ci-status/cancellations.py
+python3 -B runner-jobs/ci-status/test_cancellations.py
+```
+
+Across the ten PR workflows, the estimated 0.125500 credits divided by seven successful workflows gives **0.017929 credits per pass**. Dropping the cancelled workflow yields 0.016292. A hypothetical alternative at 0.017 credits per pass looks more expensive only when the cancelled work is omitted. Keep the required checks, revisions and measurement window fixed before choosing.
+
+In [jobs.csv](jobs.csv), `assigned` records whether GitHub reported a positive runner ID. `timed_steps` counts successful, failed or cancelled steps with both timestamps. The replay requires both signals and ordered job timestamps for each non-skipped job. If any are missing, it withholds the estimate. These checks are conservative screening rules for GitHub timing data. Use [settled receipts](https://getfloo.com/docs/guides/github-actions-runners#job-receipt) for actual spend.
+
+## Can a cancelled job show a start without an assignment?
+
+Yes. These [four other workflows](cancelled.csv) have zero successful workflows between them. Cost per successful workflow is undefined. Keep them separate from the December 25 sample.
+
+| Public record | What the export shows | Decision |
+| --- | --- | --- |
+| [December 16 test](https://github.com/getfloo/floo-cli/actions/runs/49700897620/job/153097704740) | 351 seconds, runner ID 0, no steps | Hold the test estimate. Its failed summary still ran for three seconds. |
+| [December 12 test](https://github.com/getfloo/floo-cli/actions/runs/49024965978/job/150795238483) | Positive runner ID, no steps | Check the receipt before assigning a cost. |
+| [December 13 PR](https://github.com/getfloo/floo-cli/actions/runs/49067773308) | Successful test and summary, cancelled workflow | Count no workflow pass. |
+| [December 11 branch run](https://github.com/getfloo/floo-cli/actions/runs/48863538239) | Four 5,075-second windows without positive runner IDs, one 229-second build with steps, one reversed interval | Hold the five ambiguous rows. The build passed. The publication job was cancelled. |
+
+Use [all pages for each attempt](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt). Join receipts by job ID. A missing charge is unknown. For a release metric, verify the published tag and assets separately before counting a successful release.

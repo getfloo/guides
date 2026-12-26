@@ -38,6 +38,21 @@ def stamp(text):
     return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ")
 
 
+def job_seconds(job):
+    """Conservative evidence for this interval model, independent of billing."""
+    if job["result"] == "skipped":
+        return None
+    created, start, end = (stamp(job[k]) for k in ("created", "started", "finished"))
+    if not created <= start < end:
+        raise ValueError("invalid job timestamps")
+    if job.get("assigned") != "yes":
+        raise ValueError("no positive runner ID")
+    steps = job.get("timed_steps")
+    if not isinstance(steps, str) or not steps.isdecimal() or int(steps) < 1:
+        raise ValueError("no timed step")
+    return int((end - start).total_seconds())
+
+
 def replay(rows):
     groups = {run: {} for run in RUNS}
     seen = set()
@@ -71,12 +86,9 @@ def replay(rows):
 
         credit_seconds = Decimal(0)
         for job in jobs.values():
-            if job["result"] == "skipped":
-                continue
-            created, start, end = (stamp(job[k]) for k in ("created", "started", "finished"))
-            if not created <= start < end:
-                raise ValueError("invalid job timestamps")
-            credit_seconds += RATES[job["label"]] * int((end - start).total_seconds())
+            duration = job_seconds(job)
+            if duration is not None:
+                credit_seconds += RATES[job["label"]] * duration
         origin = stamp(test["created"])
         ready = stamp(check["created"])
         started = stamp(check["started"])
