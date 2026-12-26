@@ -64,3 +64,33 @@ The model holds build start times, other durations, the gap after the last build
 If an approval stays at a fixed clock time, a faster build can leave the publication time unchanged. Inspect the approval history before assuming the gap will stay fixed.
 
 [publications.csv](publications.csv) records GitHub's `tag_name` and `published_at` from the [release by tag endpoint](https://docs.github.com/en/rest/releases/releases#get-a-release-by-tag-name). The check matches each tag to the fixed run and requires its publication timestamp to fall inside the publish job. It measures when GitHub marked the release published. Download availability and asset integrity need separate checks.
+
+## Will two Linux build slots meet a six-minute release target?
+
+On December 25, the first build started **20 seconds after the release request**. The binaries became public 309 seconds later. With room for two simultaneous four-vCPU Linux builds, the modeled finish depends on which build waits.
+
+| Linux build deferred | Seconds from request to publication | Within 360 seconds |
+| --- | ---: | --- |
+| None, observed | 329 | Yes |
+| ARM64 | 342 | Yes |
+| x64 | 344 | Yes |
+| Windows cross-build | 442 | No |
+
+```bash
+python3 -B runner-jobs/cli-release/handoff.py
+python3 -B runner-jobs/cli-release/test_handoff.py
+```
+
+At three-way overlap, keep two Linux starts fixed and move the third to the first Linux completion. Preserve all durations, both macOS jobs, the gap after the final build and the time to publication. The estimate assumes immediate slot reuse. GitHub scheduling, placement and approvals can change the outcome. On [December 16’s second release](https://github.com/getfloo/floo-cli/actions/runs/49896388975), only two Linux builds overlapped. The same model adds zero seconds.
+
+Moving the three Linux builds together needs 12 available vCPUs at peak. [Paid Pro](https://getfloo.com/docs/guides/sandbox-limits) has a 16-vCPU org ceiling. With eight already in use, only two builds fit by CPU. Check placement separately. A [parallelism limit](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations#defining-the-maximum-number-of-concurrent-jobs) on this mixed matrix would also count the two macOS builds.
+
+## When does the release clock start?
+
+The [tag job](https://github.com/getfloo/floo-cli/actions/runs/51726974201/job/159906806467) started seven seconds after GitHub created the cut run. It ran for 11 seconds. GitHub created the [release run](https://github.com/getfloo/floo-cli/actions/runs/51727004475) during that job, three seconds before it finished. Measure from request creation to [public availability](https://github.com/getfloo/floo-cli/releases/tag/v2026.12.25) once. Keep the two job ledgers separate.
+
+The [tag workflow](https://github.com/getfloo/floo-cli/blob/e2416d86b427f6eeb7d03030453340642975f8b3/.github/workflows/cut-release.yml#L112-L136) creates a tag and dispatches the next workflow. The [six handoffs](handoff.csv) pair reviewed run IDs by tag revision and dispatch window. Those checks establish consistency. For an audit, preserve the [returned run ID](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) and the final release record. A successful tag job alone cannot prove publication.
+
+The six tag jobs requested `floo-2vcpu-4gib-ubuntu-2404` for 57 seconds combined from job start to finish. At [0.0025 credits per minute](https://getfloo.com/docs/guides/github-actions-runners#runner-rates) that adds 0.002375 credits to the 24 downstream Floo jobs. Across both workflows the 30 Floo job windows total **0.317417 modeled credits**, or **0.052903 per published release**. December 25 alone totals 0.048042. The model excludes macOS, plan fees and setup outside GitHub job windows.
+
+This fixed sample covers first-attempt successes. Hold a retry or a missing publication out of this replay. For actual cost per success, include [settled charges for failed and retried work](../receipts.md) and count each published tag once. Check the existing tag and release run before retrying a failed handoff.
