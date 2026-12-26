@@ -1,0 +1,20 @@
+name: Verify the caller revision
+on:
+  workflow_call:
+    inputs:
+      use_floo:
+        type: boolean
+        required: true
+permissions:
+  contents: read
+jobs:
+  revision:
+    runs-on: ${{ inputs.use_floo && 'floo-2vcpu-4gib-ubuntu-2404' || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check the caller commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
