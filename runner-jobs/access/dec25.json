@@ -1,0 +1,150 @@
+[
+  {
+    "file": "ci.yml",
+    "sha256": "b405d82a1c9dad65ee171d7134702aeccc7b11c56ce53f677c982820ac284daf",
+    "workflow": {
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": {
+        "test": {
+          "runs-on": "floo-4vcpu-8gib-ubuntu-2404",
+          "steps": [
+            {
+              "uses": "actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09"
+            }
+          ]
+        }
+      }
+    },
+    "job": {
+      "conclusion": "success",
+      "head_sha": "e2416d86b427f6eeb7d03030453340642975f8b3",
+      "id": 159804962225,
+      "labels": [
+        "floo-4vcpu-8gib-ubuntu-2404"
+      ],
+      "name": "test",
+      "run_attempt": 1,
+      "run_id": 51695778182,
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09"
+        }
+      ]
+    }
+  },
+  {
+    "file": "ci.yml",
+    "sha256": "b405d82a1c9dad65ee171d7134702aeccc7b11c56ce53f677c982820ac284daf",
+    "workflow": {
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": {
+        "pr-check": {
+          "runs-on": "floo-2vcpu-4gib-ubuntu-2404",
+          "steps": []
+        }
+      }
+    },
+    "job": {
+      "conclusion": "success",
+      "head_sha": "e2416d86b427f6eeb7d03030453340642975f8b3",
+      "id": 159806251621,
+      "labels": [
+        "floo-2vcpu-4gib-ubuntu-2404"
+      ],
+      "name": "pr-check",
+      "run_attempt": 1,
+      "run_id": 51695778182,
+      "steps": []
+    }
+  },
+  {
+    "file": "cut-release.yml",
+    "sha256": "94746d1b1ca5d09ea96e6e0f74299f915385e8b0684538252f11fb2cb7a736b3",
+    "workflow": {
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": {
+        "cut": {
+          "runs-on": "floo-2vcpu-4gib-ubuntu-2404",
+          "permissions": {
+            "contents": "write",
+            "actions": "write"
+          },
+          "steps": [
+            {
+              "uses": "actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+              "with": {
+                "persist-credentials": "false",
+                "fetch-depth": "0"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "job": {
+      "conclusion": "success",
+      "head_sha": "e2416d86b427f6eeb7d03030453340642975f8b3",
+      "id": 159906806467,
+      "labels": [
+        "floo-2vcpu-4gib-ubuntu-2404"
+      ],
+      "name": "cut",
+      "run_attempt": 1,
+      "run_id": 51726974201,
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09"
+        }
+      ]
+    }
+  },
+  {
+    "file": "release.yml",
+    "sha256": "bf289358fe852fa73a20a9972c5618c0ef9e298fa97353eea164b7cd134f63ea",
+    "workflow": {
+      "permissions": {
+        "contents": "read"
+      },
+      "jobs": {
+        "release": {
+          "runs-on": "floo-2vcpu-4gib-ubuntu-2404",
+          "permissions": {
+            "contents": "write",
+            "id-token": "write",
+            "attestations": "write"
+          },
+          "environment": "release",
+          "steps": []
+        }
+      }
+    },
+    "job": {
+      "conclusion": "success",
+      "head_sha": "e2416d86b427f6eeb7d03030453340642975f8b3",
+      "id": 159908759161,
+      "labels": [
+        "floo-2vcpu-4gib-ubuntu-2404"
+      ],
+      "name": "release",
+      "run_attempt": 1,
+      "run_id": 51727004475,
+      "steps": []
+    }
+  }
+]
