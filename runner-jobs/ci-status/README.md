@@ -97,3 +97,27 @@ Yes. These [four other workflows](cancelled.csv) have zero successful workflows 
 | [December 11 branch run](https://github.com/getfloo/floo-cli/actions/runs/48863538239) | Four 5,075-second windows without positive runner IDs, one 229-second build with steps, one reversed interval | Hold the five ambiguous rows. The build passed. The publication job was cancelled. |
 
 Use [all pages for each attempt](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt). Join receipts by job ID. A missing charge is unknown. For a release metric, verify the published tag and assets separately before counting a successful release.
+
+## Can I fit two pushes between PR checks?
+
+On December 25, 2026, the [second push](https://github.com/getfloo/floo-cli/actions/runs/51740068409) arrived 20 seconds after the [first](https://github.com/getfloo/floo-cli/actions/runs/51740024260). Each ran test and coverage on separate four-vCPU runners. The [earlier PR](https://github.com/getfloo/floo-cli/actions/runs/51739839318) was still testing. Those five jobs requested 20 vCPUs together from 06:31:26 to 06:32:25 UTC. The PR summary lifted demand to 18 from 06:32:33 to 06:32:36.
+
+Replay the first attempt of each of these four runs in [jobs.csv](jobs.csv) from the repository root with Python 3.10+.
+
+```bash
+python3 -B runner-jobs/ci-status/stagger.py
+python3 -B runner-jobs/ci-status/test_stagger.py
+```
+
+| Available vCPUs | Seconds over capacity | Smallest delay added to the second push |
+| ---: | ---: | ---: |
+| 20 | 0 | 0 s |
+| 16 | 62 | 70 s |
+| 12 | 149 | 253 s |
+| 8 | 189 | Moving that push alone cannot fit the other jobs |
+
+The replay counts each label from GitHub start up to but excluding completion. It moves the second push as a unit in one-second steps, preserving job durations and gaps. At 12 vCPUs, moving it 252 seconds still leaves one second of overlap between four jobs requesting 16 vCPUs. The [next PR test](https://github.com/getfloo/floo-cli/actions/runs/51740611916/job/159950398408) started at 06:35:31 and the first push's coverage ended at 06:35:39.
+
+All offsets cost the same **0.099292 modeled credits** for ten jobs. Multiply four-vCPU seconds by 0.005 and two-vCPU seconds by 0.0025, then divide the sum by 60 at [these rates](https://getfloo.com/docs/guides/github-actions-runners#runner-rates). Count the failed PR jobs and omit two skipped coverage jobs. This excludes the plan fee, VM time outside GitHub's windows and other workloads.
+
+Subtract other attached vCPUs from the [org limit](https://getfloo.com/docs/guides/sandbox-limits) before comparing. The trace shows requested sizes in one workflow. It cannot establish CPU utilization, available hosts, the org's plan, queue order or billed time.
