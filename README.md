@@ -17,6 +17,7 @@ Browse the [Floo guides](https://getfloo.com/docs/guides/overview) for deploymen
 
 | Example | What it checks |
 |---|---|
+| [CI and worker credentials](ci-and-worker-credentials) | Run the Floo CLI against a local API to check job identity and retry a worker restart without rewriting the secret. |
 | [Request logging](request-log-boundaries) | Compare a file and a forwarded event with the proxy and server logs. |
 | [Checkout rollback](rollback-after-failing-release) | Spot failures in a small trial and retry committed work on stable code. |
 | [Resumable video handoff](upload-handoff) | Find a committed conversion even if its Postgres notification was missed. |
