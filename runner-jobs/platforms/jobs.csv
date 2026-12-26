@@ -1,0 +1,9 @@
+run,attempt,revision,job,variant,label,started,ended,result,packages,tests
+51401418263,1,496a9db8afade4e21334133af92fabff15f7cf4e,158821453928,win-gnu,windows-latest,2026-12-23T18:01:43Z,2026-12-23T18:03:12Z,success,skipped,success
+51401418263,1,496a9db8afade4e21334133af92fabff15f7cf4e,158821454166,win-msvc,windows-latest,2026-12-23T18:01:42Z,2026-12-23T18:03:15Z,success,skipped,success
+51401418263,1,496a9db8afade4e21334133af92fabff15f7cf4e,158821454232,winaarch64-msvc,windows-11-arm,2026-12-23T18:01:42Z,2026-12-23T18:03:30Z,success,skipped,success
+51401418263,1,496a9db8afade4e21334133af92fabff15f7cf4e,158821454472,macos,macos-latest,2026-12-23T18:01:43Z,2026-12-23T18:03:06Z,success,skipped,success
+51401418263,1,496a9db8afade4e21334133af92fabff15f7cf4e,158821454844,beta,ubuntu-latest,2026-12-23T18:01:46Z,2026-12-23T18:02:42Z,success,success,success
+51401418263,1,496a9db8afade4e21334133af92fabff15f7cf4e,158821454881,pinned,ubuntu-latest,2026-12-23T18:01:47Z,2026-12-23T18:02:57Z,success,success,success
+51401418263,1,496a9db8afade4e21334133af92fabff15f7cf4e,158821454959,stable,ubuntu-latest,2026-12-23T18:01:59Z,2026-12-23T18:03:06Z,success,success,success
+51401418263,1,496a9db8afade4e21334133af92fabff15f7cf4e,158821455117,nightly,ubuntu-latest,2026-12-23T18:02:03Z,2026-12-23T18:03:04Z,success,success,success
