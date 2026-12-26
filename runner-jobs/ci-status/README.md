@@ -36,3 +36,38 @@ The columns after coverage are in seconds. The failed push above breaks down as 
 The summary did not exist while its dependency ran. Across the 16 summaries the created-to-started interval ranged from five to ten seconds. It can include time outside the runner provider's control. The public timestamps cannot isolate capacity wait. Adding up parallel job durations answers a different question from timing the workflow.
 
 To check the source, use each `run` number in the [all-attempt jobs endpoint](https://api.github.com/repos/getfloo/floo-cli/actions/runs/51733400328/jobs?filter=all&per_page=100). The CSV preserves the reported head SHA, which can differ from the PR merge commit checked out. Treat the [cancelled workflow](https://github.com/getfloo/floo-cli/actions/runs/51732204870) separately from test failures even though its summary failed.
+
+## Should I resize a Rust coverage job or fix setup first?
+
+Fix setup first if the tool never runs. In [three pushes](coverage.csv) the coverage jobs ended after 64 combined seconds. All three failed installing `cargo-tarpaulin`. The [first attempt](https://github.com/getfloo/floo-cli/actions/runs/51401550077/job/158821916746) never reached `Run coverage`. Cost per successful coverage job is undefined.
+
+The [later workflow](https://github.com/getfloo/floo-cli/blob/936900f946884705bf596608e9c534091e96f1a5/.github/workflows/ci.yml#L103-L128) requests version 0.39.0 with the `wasm` feature and disables default features. All ten installs succeeded. Nine coverage jobs passed. The [failed job](https://github.com/getfloo/floo-cli/actions/runs/51733400328/job/159927413831) ran for 332 seconds and stays in the total.
+
+| Later workflow, ten jobs | Seconds |
+| --- | ---: |
+| Cargo cache step | 172 |
+| Installing the coverage tool | 1,080 |
+| Running coverage | 1,358 |
+| Other time inside the jobs | 191 |
+| **Total job time** | **2,801** |
+
+The 84 seconds from job creation to start across those jobs sit outside the table. GitHub timestamps cannot isolate the provider queue. The cache paths cover the registry, Git dependencies and `target`. They omit the default [Cargo executable directory](https://doc.rust-lang.org/cargo/commands/cargo-install.html). A successful cache step alone cannot establish a hit.
+
+### When would 4 GiB cost more than 8 GiB?
+
+At [list rates](https://getfloo.com/docs/guides/github-actions-runners#runner-rates), `floo-4vcpu-8gib-ubuntu-2404` costs 0.005 credits per minute. The ten job windows give 0.025935 estimated credits per pass. A move to `floo-4vcpu-4gib-ubuntu-2404` at 0.004 credits per minute breaks even at 3,501.25 total seconds for the same nine passes.
+
+Run these offline with Python 3.10+ from the repository root.
+
+```bash
+python3 -B runner-jobs/ci-status/coverage_cost.py --extra-seconds 700
+python3 -B runner-jobs/ci-status/coverage_cost.py --extra-seconds 701
+python3 -B runner-jobs/ci-status/coverage_cost.py --passes 8
+python3 -B runner-jobs/ci-status/test_coverage_cost.py
+```
+
+At 700 extra job seconds the smaller size costs less. At 701 it costs more. Include work before cancellation and all retries in the candidate total. The calculator stops the comparison at eight passes. Equal counts still require you to match the passing revisions, test selection and coverage reports. Check peak memory before changing the label.
+
+The [sample](coverage.csv) includes every [push to the CLI CI workflow from December 23 through 25, 2026 UTC](https://api.github.com/repos/getfloo/floo-cli/actions/workflows/ci.yml/runs?event=push&created=2026-12-23..2026-12-25&per_page=100). Each run had one coverage job and one attempt. `workflow` is the first ten hex characters of the SHA-256 digest of the CI file at the reported head. Use the run ID in the [jobs API](https://api.github.com/repos/getfloo/floo-cli/actions/runs/51401550077/jobs?filter=all&per_page=100) to inspect steps. A blank coverage duration means the step was skipped.
+
+The December 25 rows also appear in the summary analysis above. Count each job once. The two workflow groups ran different revisions. These observations cannot establish why an installation failed or how a smaller runner performs. The estimate excludes plan fees and any metered time outside the job window.
