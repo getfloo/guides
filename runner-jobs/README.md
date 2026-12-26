@@ -64,3 +64,5 @@ For a Node job, [compare npm restore rates and cost per passing job](node-cache)
 [Rebuild a Maven project offline](maven) and [compare two C++ build sizes](cpp).
 
 [Compare public and private CI costs and account for overnight deadlines](mix.md).
+
+[Keep a receipt for every release](release-queue) and [check outstanding work before restoring capacity](stop#did-every-unwanted-attempt-stop).

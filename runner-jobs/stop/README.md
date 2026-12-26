@@ -38,3 +38,18 @@ python3 -B runner-jobs/stop/cleanup.py
 The script runs a fixed sleep command as a non-root user with networking disabled and a read-only named volume. It stops the container, checks that [removing it with `-v`](https://docs.docker.com/reference/cli/docker/container/rm/) left the named volume, then removes that volume. Expect `trial containers=0 volumes=0`.
 
 If the process dies before its final check, look for the printed trial name and the label `example.job-check=<trial name>` on both resources. Confirm ownership before removing either. Keep shared volumes, images and other jobs untouched. This tests local Docker behavior. It cannot establish when a hosted VM ends or what it costs.
+
+## Did every unwanted attempt stop?
+
+A release waiting for a [GitHub concurrency group](../release-queue) can be missing from the runner list. Start with the intended cancellations in GitHub. Use one row per attempt and job, plus a row for any pending request without a known job.
+
+```bash
+python3 -B runner-jobs/stop/reconcile.py
+python3 -B runner-jobs/stop/test_reconcile.py
+```
+
+In the synthetic incident, A was cancelled with $0.00175 reported. B is pending with no known job ID. C is still queued at an org limit. D is marked closed but its job has fallen out of the latest snapshot. Check B, C and D before restoring capacity. A charge can change after cancellation.
+
+For saved files, pass a JSON array and the latest jobs snapshot as two paths after `reconcile.py`. Keep exports private. A normalized row looks like `{"id":"A","stage":"closed","job_id":2}`. Use distinct IDs and the stages `pending`, `active` or `closed` from your review of GitHub. Set `job_id` to the numeric Actions job ID or null when unknown. Supply the job snapshot in [the sample’s](sample.json) `after` shape.
+
+`check_runs` names unresolved or conflicting records. `missing_charge` means no amount could be confirmed for that row. `reported_usd` sums available amounts for linked IDs only. The script cannot find an omitted attempt, prove a final bill or decide whether to restore capacity.
