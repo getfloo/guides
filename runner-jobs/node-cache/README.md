@@ -14,6 +14,32 @@ python3 -B runner-jobs/node-cache/test_compare.py
 
 A finishes sooner for either cache state. B has more hits, so it costs less per passing job in this sample. Each runner paid for one failure. These are synthetic charges, independent of any provider's prices.
 
+## Would the cheaper runner change at the same cache hit rate?
+
+Yes in this sample. B had four exact hits and A had one. Give each runner the same mix of restores to see how much the choice depends on those hits.
+
+```bash
+python3 -B runner-jobs/node-cache/same_mix.py --exact 50
+python3 -B runner-jobs/node-cache/same_mix.py --exact 0
+python3 -B runner-jobs/node-cache/test_same_mix.py
+```
+
+| Attempt mix | A per pass | B per pass |
+| --- | ---: | ---: |
+| Original sample | $0.1050 | $0.0700 |
+| Half exact hits and half misses on both | $0.0686 | $0.0914 |
+| All misses on both | $0.1333 | $0.1200 |
+
+The 50% scenario puts A at 60 seconds per attempt and B at 80, excluding queue time. With the queue included, the means are 68.375 and 83 seconds. Both have a modeled pass rate of 87.5%. On A, half of $0.02 plus half of $0.10 gives $0.06 per attempt. Divide by 0.875 for the cost per pass.
+
+For a private CSV in the [sample format](sample.csv), run `python3 -B runner-jobs/node-cache/same_mix.py attempts.csv --exact 60 --partial 10`. That assigns 30% to misses. Use integer percentages. Enter the partial share explicitly if your file contains any [partial matches](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#cache-key-matching).
+
+- Keep each failure and cancellation with its charge. Weight mean charge and pass rate separately within each restore state. Averaging the costs per pass would drop charges from a state with no passes.
+- The script rejects unpaired attempts, unknown restore outcomes and a requested state missing on either runner. A zero modeled pass rate yields `null`. If restore was disabled, keep that workload separate.
+- Compare the same code, tools and tests. Use settled charges on the same basis. The calculation excludes plan fees and unused allowances unless you put them in the input. Keep the original totals for your bill.
+
+A's exact-hit result and B's miss result each come from one job. This scenario holds within-state behavior fixed. It cannot tell you whether a runner can achieve the new hit rate or whether the cache caused the difference.
+
 ## Collect comparable attempts
 
 1. Use [compare.yml](compare.yml) only on a trusted private repository with public npm dependencies, a root `package-lock.json`, an exact Node version in `.nvmrc` and a read-only `npm test`. [Connect one repository](https://getfloo.com/docs/cli/runners) and confirm the Floo label is available. Keep required checks in place.
