@@ -73,3 +73,53 @@ python3 -IB runner-jobs/peak/rehearse.py
 ```
 
 Expect four tests. The synthetic checkout rejects a stale SHA, tag, non-default branch, unprotected ref, short SHA, scheduled release request, fork, public repository and mismatched checkout. It cannot verify GitHub scheduling, actual branch rules, environment approvals or hosted execution.
+
+## Can I move two repositories to Floo at once?
+
+Start with one trusted Linux job. Keep [Depot](https://depot.dev/docs/github-actions/runner-types) if that job needs its 130 GB disk. The four-vCPU [Floo label](https://getfloo.com/docs/guides/github-actions-runners#labels-and-sizes) `floo-4vcpu-ubuntu-2404` has 16 GiB of memory and 16 GiB of disk. Check space for the checkout, toolchain, layers and output together.
+
+On December 23, 2026, [uv](https://github.com/astral-sh/uv/actions/runs/51381778263/attempts/1) and [Ruff](https://github.com/astral-sh/ruff/actions/runs/51384570672/attempts/1) ran CI at the same time. Exactly four jobs across those two attempts requested only `depot-ubuntu-24.04-4`. All four passed. The [selected windows](overlap.json) exclude every other label. These are observations on Depot.
+
+| Job | Start UTC | End UTC |
+| --- | --- | --- |
+| [uv simulated benchmark](https://github.com/astral-sh/uv/actions/runs/51381778263/job/158753739513) | 16:28:34 | 16:43:03 |
+| [Ruff instrumented build](https://github.com/astral-sh/ruff/actions/runs/51384570672/job/158763250842) | 16:41:22 | 16:45:26 |
+| [Ruff wall time build for ty](https://github.com/astral-sh/ruff/actions/runs/51384570672/job/158763250861) | 16:41:22 | 16:44:57 |
+| [Ruff wall time build for Ruff](https://github.com/astral-sh/ruff/actions/runs/51384570672/job/158763251154) | 16:41:22 | 16:45:21 |
+
+Replay the same times on paper for one Floo org. Paid [Pro](https://getfloo.com/docs/guides/sandbox-limits) has 16 shared vCPUs. With two already in use, either repository fits alone. Together the four jobs need 18 including that other work for 101 seconds. Keeping the uv job on Depot brings the peak down to 14. These numbers describe overlapping requests. The actual start order, job lengths and queue delay on Floo are unknown.
+
+```bash
+python3 -B runner-jobs/peak/overlap.py --pilot 158763250842 --list
+python3 -B runner-jobs/peak/overlap.py --other-vcpus 2
+python3 -B runner-jobs/peak/overlap.py --other-vcpus 2 --keep 158753739513
+python3 -B runner-jobs/peak/test_overlap.py
+```
+
+### Check your own job windows
+
+Read one completed [attempt](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt) per file with [GitHub CLI](https://cli.github.com/manual/gh_api). From a temporary directory, run this for each attempt. Use a different run or attempt number each time. Keep the files local.
+
+```bash
+(
+set -euC
+umask 077
+printf 'Repository (owner/name) '; read -r repo
+printf 'Run ID '; read -r run
+printf 'Attempt '; read -r attempt
+gh api --paginate --slurp "repos/$repo/actions/runs/$run/attempts/$attempt/jobs?per_page=100" > "jobs-$run-$attempt.json"
+)
+```
+
+From the repository root, pass the saved files as arguments after `--pages`. For example, set `job_dir` to the directory holding only those exports.
+
+```bash
+(
+printf 'Absolute directory of job exports '; read -r job_dir
+python3 -B runner-jobs/peak/overlap.py --pages "${job_dir:?}"/jobs-*.json --other-vcpus 2 --list
+)
+```
+
+The script checks page counts and job IDs. It includes failures, cancellations and timeouts with valid start and end times for the exact label, skips unexecuted jobs marked `skipped` and treats a finish at the next start as zero overlap. Add all relevant attempts. Set `--other-vcpus` to the fixed allowance you want to leave for other work. The model cannot see omitted runs or demand hidden by an existing queue.
+
+After [connecting one repository](https://getfloo.com/docs/cli/runners#connect-a-github-account), change only the selected job’s `runs-on`. Compare the same revision, required steps and result. Restore `depot-ubuntu-24.04-4` to revert. Check each [matrix limit](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations) separately.
