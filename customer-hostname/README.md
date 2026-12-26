@@ -32,3 +32,33 @@ network. No system trust settings, DNS records or hosted certificates change.
 A successful handshake proves neither application routing nor sign-in.
 
 See [certificate checks before cutover](https://getfloo.com/docs/guides/custom-domains#can-i-issue-the-certificate-before-switching-traffic).
+
+## Must every terminal present a customer-issued certificate?
+
+Run from the repo root with Python 3.11+ and OpenSSL 3+ on macOS or Linux.
+
+```bash
+python3 -B customer-hostname/terminals.py
+```
+
+Five tests use local socket pairs and temporary certificate authorities.
+A missing certificate and a certificate from an unrelated authority
+never reach HTTP. A trusted but unassigned terminal and a registered
+terminal asking for another store both reach HTTP and get 403. Only the
+registered terminal reading its own report gets 200. The example checks
+the exact enrolled leaf certificate after TLS verification. It does not
+handle renewal or revocation, or configure a hosted gateway.
+
+## Did every client switch origins?
+
+Run from the repo root with Python 3.11+.
+
+```bash
+python3 -B customer-hostname/traffic.py
+```
+
+Two loopback HTTP servers label their responses A and B. After a local
+route change, three new connections see B while an existing connection
+still sees A. Closing that connection forces B on the next request.
+The last A timestamp varies. This test changes an in-memory destination.
+It does not measure DNS caching or regional failover.
