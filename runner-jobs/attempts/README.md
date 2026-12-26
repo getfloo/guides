@@ -37,3 +37,30 @@ The selected step is one of several checks. Time after it includes other checks.
 Use one set of exports per runner. Add `--costs costs.json` with one settled USD charge per job ID, for example `{"11":"0.30","12":"0.06"}`. Use actual IDs and charges. No cost is inferred from time. A missing cost stops the calculation. For Floo, match [recent jobs](https://getfloo.com/docs/cli/runners#what-did-each-repository-spend) by job ID before the 50-job window moves.
 
 The report covers one named check repeated on every attempt. Use a single-job workflow for whole-run costs. It rejects gaps in observed attempts, ambiguous names, cancelled tests and test results that disagree with the job. Account for excluded work separately. It cannot detect a missing final attempt or an omitted run from an incomplete export. Confirm the final attempt number in GitHub and match test identities, failure causes and retry policy across providers before drawing a conclusion.
+
+## How long did the retry take to pass?
+
+Measure from creation of the first job to completion of the first passing job. Separate the gap between jobs from the time each job waits to start. A gap can include time spent waiting for a person to request a rerun or for a dependency to finish.
+
+```bash
+python3 -B runner-jobs/attempts/retry_delay.py
+python3 -B runner-jobs/attempts/test_retry_delay.py
+```
+
+Both synthetic jobs fail once and pass once on the same commit. Each attempt waits five seconds to start and spends five seconds on setup and cleanup combined.
+
+| Case | Test per attempt | Gap before the next job exists | Time to first pass |
+| --- | ---: | ---: | ---: |
+| A | 20 s | 240 s | 300 s |
+| B | 40 s | 15 s | 115 s |
+| A with B’s gap | 20 s | 15 s | 75 s |
+
+A’s tests finish faster. B gets a result sooner until both use the same retry gap. Compare retry policies before buying faster runners.
+
+For a local export, run the [read-only example above](#read-a-real-job-without-scheduling-one) in the same shell. Check the last attempt number in GitHub and supply it separately. The example assumes one attempt.
+
+```bash
+python3 -B runner-jobs/attempts/retry_delay.py "$jobs" --job replay --step 'Run bash frontend-env-var/check.sh' --final-attempt 1
+```
+
+Select one identically named job and step that ran on every attempt. The report stops timing at the first pass. If every attempt failed, it reports the observed phases and a null time to pass. Cancelled or missing attempts and overlapping intervals before the first pass require separate investigation. This measures one check. It cannot attribute a delay to image initialization or measure the time until every required check passes.
