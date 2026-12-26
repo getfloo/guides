@@ -32,3 +32,39 @@ To verify the declarations independently, use a local copy of the [pinned workfl
 ```bash
 python3 -B runner-jobs/access/roles.py --workflows "${WORKFLOWS:?}"
 ```
+
+## Can I move Python package builds and keep releases on GitHub?
+
+Change the build selector by event and keep the publish job on `ubuntu-latest`. In [this workflow](https://github.com/getfloo/floo-cli/blob/21619720af737fec0321ad334a7096c273bd46dd/.github/workflows/langchain-floo.yml#L18-L58), both jobs use the same `CI_ON_GITHUB` switch. The comment mentions tags, but neither selector checks the event. The tag condition controls whether publication runs.
+
+### What the jobs prove
+
+Two workflows ran on each PR head. All four builds uploaded `python-dist` on `floo-2vcpu-4gib-ubuntu-2404`. All four publish jobs were skipped.
+
+| Head | Sandbox package | Hosting package |
+| --- | ---: | ---: |
+| `71892323` | [14 s](https://github.com/getfloo/floo-cli/actions/runs/49073090061/job/150950913461) | [15 s](https://github.com/getfloo/floo-cli/actions/runs/49073090050/job/150950913453) |
+| `21619720` | [15 s](https://github.com/getfloo/floo-cli/actions/runs/49073608680/job/150952524980) | [16 s](https://github.com/getfloo/floo-cli/actions/runs/49073608702/job/150952525109) |
+
+The four GitHub job windows total 60 seconds. At [0.0025 credits per minute](https://getfloo.com/docs/guides/github-actions-runners#runner-rates), that gives 0.0025 modeled credits for four successful builds. This excludes the plan fee, queue time and VM time outside the windows.
+
+On an [earlier tag](https://github.com/getfloo/floo-cli/actions/runs/47167446675), GitHub ran a 16-second build and a 19-second publish job on `ubuntu-latest`. The download and PyPI publish steps passed. That tag used a [different revision](https://github.com/getfloo/floo-cli/blob/1652c98d21df02952babc71af0c7f4d87cc4a574/.github/workflows/langchain-floo.yml). It gives no speed comparison or evidence of publication on Floo.
+
+### Check the split locally
+
+For an approved trial on same-repository PRs, replace only `jobs.build.runs-on` with this line.
+
+```yaml
+runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && 'floo-2vcpu-4gib-ubuntu-2404' || 'ubuntu-latest' }}
+```
+
+Set `jobs.publish.runs-on` to `ubuntu-latest`. Fork PRs, tag builds and manual builds also select GitHub. Keep existing triggers, approvals and the artifact handoff. Check the [registered PyPI publisher](https://docs.pypi.org/trusted-publishers/adding-a-publisher/) against the repository, workflow filename and configured environment. Give only the publishing job [`id-token: write`](https://docs.pypi.org/trusted-publishers/using-a-publisher/).
+
+Replay the [selected records](python_jobs.json) offline with Python 3.10+ from the example repository root.
+
+```bash
+python3 -B runner-jobs/access/python_routes.py
+python3 -B runner-jobs/access/test_python_routes.py
+```
+
+With PyYAML available, append `--workflow` and the path to a local workflow to the first command. The check compares two parsed values for jobs named `build` and `publish`. Equivalent expressions with different text fail. Review triggers, permissions, environment protection and the files to publish separately. No command dispatches a job or contacts PyPI.
