@@ -35,6 +35,9 @@ captures, fees and refunds, then flag differences against separate deposit rows.
 [Recover a checkpoint after a timeout](checkpoint-before-timeout) ·
 [Replay a dead-letter file](dead-letter-replay).
 
+[Restrict an admin action and a finance report](admin-route-and-api) ·
+[Reconcile a supplier reminder after a lost response](vendor-checklist).
+
 [Diagnose API route prefixes](api-prefix) ·
 [Verify a scoped Postgres read-only role](postgres-read-role) ·
 [Track partial return refunds](partial-return-refunds).
