@@ -1,0 +1,13 @@
+[app]
+name = "portal-check"
+access_mode = "accounts"
+[services.web]
+type = "web"
+path = "."
+port = 8080
+[services.web.env]
+managed = ["postgres", "storage:files"]
+[managed.default]
+type = "postgres"
+[managed.files]
+type = "storage"
