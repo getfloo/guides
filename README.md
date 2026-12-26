@@ -17,6 +17,8 @@ Browse the [Floo guides](https://getfloo.com/docs/guides/overview) for deploymen
 
 | Example | What it checks |
 |---|---|
+| [Request logging](request-log-boundaries) | Compare a file and a forwarded event with the proxy and server logs. |
+| [Checkout rollback](rollback-after-failing-release) | Spot failures in a small trial and retry committed work on stable code. |
 | [Resumable video handoff](upload-handoff) | Find a committed conversion even if its Postgres notification was missed. |
 | [Invoice worker shutdown](invoice-drain) | Compare a graceful stop and an abrupt exit during the same invoice. |
 | [Public form allowance](form-allowance) | Hold a model reservation across a lost response and settle it once. |
