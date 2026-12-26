@@ -6,7 +6,9 @@ A = "floo-2vcpu-4gib-ubuntu-2404"
 B = "floo-main-2vcpu-4gib-ubuntu-2404"
 LABELS = {"data": {"labels": [A, B]}}
 SHA = "a" * 40
-UNIT = dict(id=101, name="unit", run_id=17, run_attempt=2, head_sha=SHA,
+START = "2026-12-01T00:00:00Z"
+UNIT = dict(created_at=START, started_at=START, completed_at=START,
+            id=101, name="unit", run_id=17, run_attempt=2, head_sha=SHA,
             status="completed", conclusion="success")
 WEB = dict(UNIT, id=102, name="web")
 
@@ -16,7 +18,7 @@ def pages(*jobs):
 
 
 def check(data):
-    return attempt(data, 17, 2, SHA, ["unit", "web"])
+    return attempt(data, 17, 2, SHA, ["unit", "web"], START)
 
 
 class Inputs(unittest.TestCase):
@@ -37,6 +39,27 @@ class Inputs(unittest.TestCase):
 
     def test_complete(self):
         self.assertEqual(check(pages(WEB, UNIT)), [101, 102])
+
+    def test_rerun_needs_boundary(self):
+        with self.assertRaisesRegex(ValueError, "attempt-started-at"):
+            attempt(pages(UNIT), 17, 2, SHA, ["unit"])
+
+    def test_bad_times(self):
+        for field in ("created_at", "started_at", "completed_at"):
+            for value in (None, 1, "bad", START[:-1]):
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    check(pages(UNIT, dict(WEB, **{field: value})))
+        for change in (dict(created_at="2026-12-01T00:00:01Z"),
+                       dict(completed_at="2026-11-30T23:59:59Z")):
+            with self.assertRaises(ValueError):
+                check(pages(UNIT, dict(WEB, **change)))
+
+    def test_offset_boundary(self):
+        equivalent = "2026-11-30T19:00:00-05:00"
+        self.assertEqual(check(pages(UNIT, dict(WEB, started_at=equivalent))), [101, 102])
+        earlier = "2026-11-30T23:59:59Z"
+        with self.assertRaisesRegex(ValueError, "before this attempt"):
+            check(pages(UNIT, dict(WEB, created_at=earlier, started_at=earlier)))
 
     def test_partial_rerun(self):
         with self.assertRaisesRegex(ValueError, "missing a required"):
