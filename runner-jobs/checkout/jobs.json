@@ -1,0 +1,98 @@
+[
+  {
+    "run_id": 51876816855,
+    "event": "push",
+    "run_conclusion": "failure",
+    "id": 160386576417,
+    "name": "ubuntu release gcc oldtest",
+    "head_sha": "fccbf6028b2cb197d295a64d4f968dfe53d0590f",
+    "labels": [
+      "ubuntu-24.04"
+    ],
+    "started_at": "2026-12-26T01:21:21Z",
+    "completed_at": "2026-12-26T01:25:20Z",
+    "conclusion": "success",
+    "checkout_start": "2026-12-26T01:21:27Z",
+    "checkout_end": "2026-12-26T01:21:30Z",
+    "checkout_depth": 1,
+    "removed_git": true,
+    "passed_steps": [
+      "Build",
+      "oldtest",
+      "Install"
+    ],
+    "version": "v0.14.0-dev"
+  },
+  {
+    "run_id": 51876816855,
+    "event": "push",
+    "run_conclusion": "failure",
+    "id": 160386576438,
+    "name": "ubuntu release gcc unittest",
+    "head_sha": "fccbf6028b2cb197d295a64d4f968dfe53d0590f",
+    "labels": [
+      "ubuntu-24.04"
+    ],
+    "started_at": "2026-12-26T01:22:20Z",
+    "completed_at": "2026-12-26T01:25:11Z",
+    "conclusion": "success",
+    "checkout_start": "2026-12-26T01:22:24Z",
+    "checkout_end": "2026-12-26T01:22:26Z",
+    "checkout_depth": 1,
+    "removed_git": true,
+    "passed_steps": [
+      "Build",
+      "unittest",
+      "Install"
+    ],
+    "version": "v0.14.0-dev"
+  },
+  {
+    "run_id": 51876816855,
+    "event": "push",
+    "run_conclusion": "failure",
+    "id": 160386576476,
+    "name": "ubuntu release gcc functionaltest",
+    "head_sha": "fccbf6028b2cb197d295a64d4f968dfe53d0590f",
+    "labels": [
+      "ubuntu-24.04"
+    ],
+    "started_at": "2026-12-26T01:22:51Z",
+    "completed_at": "2026-12-26T01:28:24Z",
+    "conclusion": "success",
+    "checkout_start": "2026-12-26T01:22:58Z",
+    "checkout_end": "2026-12-26T01:23:02Z",
+    "checkout_depth": 1,
+    "removed_git": true,
+    "passed_steps": [
+      "Build",
+      "functionaltest",
+      "Install"
+    ],
+    "version": "v0.14.0-dev"
+  },
+  {
+    "run_id": 51901136170,
+    "event": "schedule",
+    "run_conclusion": "success",
+    "id": 160464687485,
+    "name": "linux (ubuntu-22.04)",
+    "head_sha": "fccbf6028b2cb197d295a64d4f968dfe53d0590f",
+    "labels": [
+      "ubuntu-22.04"
+    ],
+    "started_at": "2026-12-26T05:10:41Z",
+    "completed_at": "2026-12-26T05:16:04Z",
+    "conclusion": "success",
+    "checkout_start": "2026-12-26T05:10:45Z",
+    "checkout_end": "2026-12-26T05:11:09Z",
+    "checkout_depth": 0,
+    "removed_git": false,
+    "passed_steps": [
+      "appimage",
+      "tar.gz",
+      "Export version"
+    ],
+    "version": "v0.14.0-dev-119+gfccbf6028b"
+  }
+]
