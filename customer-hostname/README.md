@@ -14,3 +14,21 @@ Exit 0 requires a successful CLI response for that exact host and service, verif
 The app owns the customer assignment. In a real enrollment, require an authorized admin, generate a new unpredictable value for each assignment and check it from the server against a separate DNS TXT record. Tie it to the host, customer and expiry. The sample uses fixed tokens, a simulated clock and synthetic DNS observations. It does not issue certificates, resolve DNS, implement sign-in or invalidate cached responses.
 
 See [Custom domains](https://getfloo.com/docs/guides/custom-domains#can-each-customer-use-their-own-hostname) for the two Floo DNS records and the traffic cutover.
+
+## Can I verify TLS while the old host still serves traffic?
+
+Run `python3 -B customer-hostname/cutover.py` from the repository root on
+macOS or Linux with Python 3.11+ and OpenSSL 3+ on PATH.
+
+Expect three passing tests. A synthetic domain response reports an active
+certificate while traffic is pending. A local TLS handshake sends the
+customer hostname as SNI and checks that hostname against the certificate.
+Another hostname and an unrelated trust anchor both fail. Only an active,
+verified domain moves on to application checks in the simulated handoff.
+
+The fixture creates temporary self-signed certificates, trusts one inside
+the test client and removes the files on exit. A socket pair replaces the
+network. No system trust settings, DNS records or hosted certificates change.
+A successful handshake proves neither application routing nor sign-in.
+
+See [certificate checks before cutover](https://getfloo.com/docs/guides/custom-domains#can-i-issue-the-certificate-before-switching-traffic).
