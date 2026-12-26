@@ -147,3 +147,30 @@ Measure each push from its test job's creation through its last job's completion
 Keep all six push jobs in the numerator, even if a push misses the deadline. At the [runner rates](https://getfloo.com/docs/guides/github-actions-runners#runner-rates), 861 seconds at 0.005 credits per minute and nine at 0.0025 cost 0.072125 credits. With no deadline, that is 0.0360625 credits per successful push in every row. The PRs skipped coverage. Counting both the failed and passing PR costs 0.0271667 estimated credits per successful PR.
 
 Change `--deadline` to `420` and both orders meet the target twice at 16 vCPUs. If coverage gates a release, wait for its actual result. These estimates exclude plan fees and time outside GitHub's job windows. They assume fixed cache behavior and do not establish queue order or an invoice.
+
+## Which jobs should I move off GitHub first?
+
+At 480 private runs a month in this model, keep GitHub if you would buy Floo Pro solely for CI. With Pro already paid for and no spare monthly credits, try moving coverage and the summary first. That leaves the tests within GitHub Team's included compute.
+
+Compare all eight placements from the example repository root using Python 3.10+.
+
+```bash
+python3 -B runner-jobs/ci-status/switch.py --batches 30
+python3 -B runner-jobs/ci-status/switch.py --batches 30 --existing-pro-left 0
+python3 -B runner-jobs/ci-status/switch.py --batches 60 --standard --github-heavy-percent 135
+python3 -B runner-jobs/ci-status/test_switch.py
+```
+
+One batch repeats the [16 public CI runs](jobs.csv) above. Twelve workflows passed. Keep failed and cancelled work in the numerator. Skip ten PR coverage jobs. For a private monthly estimate, repeat the 38 remaining job windows and hold results fixed. The observed times are from Floo. GitHub times are assumptions.
+
+| Job | Executions | Seconds | GitHub minutes after per-job rounding | GitHub Linux x64 | Floo label |
+| --- | ---: | ---: | ---: | --- | --- |
+| Test | 16 | 2,410 | 48 | Four-core larger | `floo-4vcpu-8gib-ubuntu-2404` |
+| Coverage | 6 | 1,688 | 32 | Four-core larger | `floo-4vcpu-8gib-ubuntu-2404` |
+| Summary (`pr-check`) | 16 | 55 | 16 | Two-core standard | `floo-2vcpu-4gib-ubuntu-2404` |
+
+- `--github-left` is the USD remaining from [GitHub Team's $18 monthly allowance](https://docs.github.com/en/billing/reference/product-usage-included). Apply it [once across eligible jobs](https://docs.github.com/en/billing/concepts/product-billing/github-actions). [Prices](https://docs.github.com/en/billing/reference/actions-runner-pricing) are $0.012 per four-core minute and $0.006 per standard two-core minute.
+- Omit `--existing-pro-left` to charge the [$25 Pro fee](https://getfloo.com/pricing) once if any job moves, including 25 credits. For an existing plan, enter only credits that would otherwise expire after other workloads. Value each additional credit at $1. Multiply the [Floo rates](https://getfloo.com/docs/guides/github-actions-runners#runner-rates) of 0.005 or 0.0025 credits per minute by job seconds and divide by 60.
+- `--standard` puts every remaining GitHub job on two cores. `--github-heavy-percent` scales GitHub test and coverage seconds relative to the observed windows before rounding. At 960 runs, 134% gives $24.84 on standard GitHub. At 135% it costs $25.56. Moving tests and coverage to a new Pro plan costs $25 in either case.
+
+Options sort by added monthly cost, then by fewest job types moved. Divide by successful workflows before rounding. Exclude the existing GitHub fee, storage, tax, top-up timing and other workflows. Compare [settled receipts](https://getfloo.com/docs/guides/github-actions-runners#job-receipt) after a [same-commit test](https://getfloo.com/docs/guides/github-actions-runners#compare-one-github-actions-job-on-floo-and-ubuntu). Check memory, disk, CPU sharing and peak capacity separately. This replay prices jobs without scheduling them.
