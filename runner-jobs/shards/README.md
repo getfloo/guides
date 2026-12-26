@@ -76,3 +76,27 @@ python3 -B runner-jobs/shards/timing.py release-*.json --release resolve floo-ma
 Start with a list of expected release runs and export each first attempt once. Wait until each job has had 30 seconds to start. Confirm that `total` equals your expected count. A missing file or a release blocked before job creation needs separate investigation.
 
 The synthetic deadline test has 18 starts at 10 seconds and two cancellations without recorded starts. The p95 among starts is 10 seconds. Only 18 of 20 jobs have a confirmed on-time start. The report includes missing start times or runner IDs in `unstarted`. Inspect them separately from `late_starts` before assigning a cause.
+
+## Can a failed matrix job switch providers on retry?
+
+A [GitHub rerun](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs) uses the original commit and ref. If the matrix hardcodes a runner label, editing it after a failure takes effect on a new run. Retry the existing job when you want another attempt on the original label and the artifacts it needs are still available.
+
+Replay the [first attempt](https://github.com/pytest-dev/pytest/actions/runs/51803666680/attempts/1) and [retry](https://github.com/pytest-dev/pytest/actions/runs/51803666680/attempts/2) locally with Python 3.10+.
+
+```bash
+python3 -B runner-jobs/shards/matrix_retry.py
+python3 -B runner-jobs/shards/test_matrix_retry.py
+```
+
+The [pytest workflow](https://github.com/pytest-dev/pytest/blob/1fb1f5d97befb9d0250d72c104731d798fec8a8e/.github/workflows/test.yml#L184-L187) assigned `ubuntu-latest` to `ubuntu-py310-xdist`. The test failed after 112 seconds and [passed on retry](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160162231733) in 108. The [dependent check](https://github.com/pytest-dev/pytest/actions/runs/51803666680/job/160163082115) took another three seconds. These results do not identify the cause of the failure.
+
+All 33 job IDs changed. The [snapshot](pytest_retry.json) contains selected fields from both [attempts](https://docs.github.com/en/rest/actions/workflow-runs#get-a-workflow-run-attempt) and their [job lists](https://docs.github.com/en/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt). For this run, 31 earlier successes matched by name, label, result and exact timestamps before attempt 2 began. Sixteen were Linux jobs totaling 4,715 seconds.
+
+| Linux scope | Retry job-seconds | Modeled retry credits | Modeled credits including first attempt |
+| --- | ---: | ---: | ---: |
+| Observed partial retry | 111 | 0.012950 | 0.576800 |
+| Full replay at unchanged durations | 4,826 | 0.563033 | 1.126883 |
+
+Both rows include 4,833 initial Linux job-seconds in the last column. The full replay adds the 16 earlier Linux windows to the two new ones. The estimate applies [0.007 credits per minute](https://getfloo.com/docs/guides/github-actions-runners#runner-rates) to summed job time, excluding plan fees, Windows, macOS and time outside GitHub job timestamps. The public project used [standard GitHub runners without a usage charge](https://docs.github.com/en/billing/concepts/product-billing/github-actions). No Floo execution, price paid or speedup was observed.
+
+For a private trial, [connect one repository](https://getfloo.com/docs/guides/github-actions-runners#first-linux-job). On a trusted branch, change only the selected Linux entry's `os` to `floo-4vcpu-ubuntu-2404` if `runs-on` reads `matrix.os` and the job fits. Leave the package, check and native platforms on their original labels. Start a new run and compare the same input artifact, tests, reports and [job charges](https://getfloo.com/docs/guides/github-actions-runners#job-receipt). Restore the original entry on a new commit to roll back.
