@@ -1,6 +1,19 @@
 # Floo guide examples
 
-Runnable companions to the [Floo Guides](https://getfloo.com/docs/guides/overview). Each example checks a failure and its fix on synthetic data. These checks run locally and do not create Floo resources.
+Run these checks from the repository root without Floo credentials. The Python examples need Python 3.10+ and the Postgres import needs Bash and a running Docker engine.
+
+| Product and guide | Command | What to look for |
+|---|---|---|
+| [Managed GitHub Actions runners](https://getfloo.com/docs/guides/github-actions-runners#overlapping-checks) | `python3 -B runner-jobs/attempts/paired.py` | In [PR 79](https://github.com/getfloo/guides/pull/79), two GitHub-hosted jobs ran for 21 and 180 seconds. Their checkouts had the same Git tree and occupied two slots for 20 seconds. |
+| [Agent Computers (AI sandboxes)](https://getfloo.com/docs/guides/collect-artifacts-from-parallel-sandboxes) | `python3 -B sandbox-artifact-manifest/check.py` | Two workers each write `result.csv`. Both files survive under separate paths and both checksums match. |
+| [Managed Postgres](https://getfloo.com/docs/guides/postgres-import-failed) | `bash postgres-import/check.sh` | Docker runs Postgres 17. A full import hits an existing table and rolls back. A data-only import restores two orders and the next ID is 3. |
+| [App hosting](https://getfloo.com/docs/guides/retry-nightly-supplier-sync) | `python3 -B supplier-sync/check.py` | Interrupt a nightly stock update, retry the page and replay stale rows. The local SQLite copy ends with eight widgets and two gadgets. |
+
+The [six saved jobs](runner-jobs/attempts#did-the-push-and-pull-request-use-two-runner-slots) show when checks overlapped. They contain no charges or Floo runner timings. Compare the coverage of each trigger before dropping a check.
+
+## More examples
+
+Browse the [Floo guides](https://getfloo.com/docs/guides/overview) for deployment steps.
 
 | Example | What it checks |
 |---|---|
